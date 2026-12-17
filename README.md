@@ -17,7 +17,12 @@ Analyse-Tools und Statistik-Karten im Studio-Dashboard.
 3. **Statistiken im Dashboard**: Besucher, Top-Seiten, bei Cloudflare auch
    Anfragen und blockierte Angriffe. Zuerst Plausible und Cloudflare (ein
    Token genügt); Google Analytics braucht OAuth bzw. ein Service-Konto.
-4. Zugangsdaten verschlüsselt speichern, Abrufe cachen (Cron-Job), Rechte
+4. **robots.txt-Verwaltung für Multisite**: Editor je Site (mehrzeilig, Vorschau,
+   Sitemap-Zeile automatisch), Vorlagen („alles erlauben", „alles sperren" für
+   Staging, „Admin sperren"), Syntaxprüfung, Warnung bei gesperrter Produktiv-Site,
+   Übersicht aller Sites. Gespeichert wird im Core als Website-Einstellung
+   `robots_txt` (je Site oder global); `/robots.txt` liefert der Core schon.
+5. Zugangsdaten verschlüsselt speichern, Abrufe cachen (Cron-Job), Rechte
    über `host.Can`.
 
 ## Was der Core schon bereitstellt
