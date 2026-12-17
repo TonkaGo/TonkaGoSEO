@@ -14,6 +14,14 @@
       <h1 class="page-head-title">{{ .Title }}</h1>
       <span class="page-head-meta">SEO-Bundle {{ .Version }}</span>
     </div>
+    <nav class="document-subnav document-subnav-labels-all" aria-label="SEO">
+      <a class="document-subnav-item{{ if eq .Active "audit" }} document-subnav-item-active{{ end }}" href="/admin/plugins/seo">
+        <span class="material-symbol" aria-hidden="true">fact_check</span><span class="document-subnav-label">Audit</span>
+      </a>
+      <a class="document-subnav-item{{ if eq .Active "analytics" }} document-subnav-item-active{{ end }}" href="/admin/plugins/seo/analytics">
+        <span class="material-symbol" aria-hidden="true">monitoring</span><span class="document-subnav-label">Analytics</span>
+      </a>
+    </nav>
   </header>
   <div id="notice" class="plugin-notice is-info" role="status" hidden></div>
   <main class="plugin-body seo-admin"><div class="studio-page">{{ template "content" . }}</div></main>

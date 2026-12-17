@@ -2,32 +2,34 @@
 {{ if .Failed }}
 <p class="plugin-notice is-error" role="alert">{{ .Failed }}</p>
 {{ else }}
-<p class="seo-summary">
-  {{ .Summary.Total }} Seiten geprüft:
-  <span class="seo-badge seo-badge--ok">{{ .Summary.OK }} OK</span>
-  <span class="seo-badge seo-badge--warn">{{ .Summary.Warn }} prüfen</span>
-  <span class="seo-badge seo-badge--bad">{{ .Summary.Bad }} fehlt</span>
-</p>
+<div class="plugin-toolbar seo-summary">
+  <span>{{ .Summary.Total }} Seiten geprüft</span>
+  <span class="studio-pill is-success">{{ .Summary.OK }} OK</span>
+  <span class="studio-pill is-warning">{{ .Summary.Warn }} prüfen</span>
+  <span class="studio-pill is-danger">{{ .Summary.Bad }} fehlt</span>
+</div>
 {{ if .Rows }}
-<table class="seo-table">
-  <thead>
-    <tr><th>Status</th><th>Seite</th><th>Sprache</th><th>Titel</th><th>Beschreibung</th><th>Hinweise</th></tr>
-  </thead>
-  <tbody>
-  {{ range .Rows }}
-    <tr>
-      <td><span class="seo-badge seo-badge--{{ .Level.Class }}">{{ .Level.Label }}</span></td>
-      <td>{{ .Doc.Path }}</td>
-      <td>{{ .Doc.Language }}</td>
-      <td>{{ .Doc.SeoTitle }}</td>
-      <td>{{ .Doc.SeoDescription }}</td>
-      <td>{{ range .Issues }}<div>{{ .Message }}</div>{{ end }}</td>
-    </tr>
-  {{ end }}
-  </tbody>
-</table>
+<div class="data-grid-wrap">
+  <table class="data-grid">
+    <thead>
+      <tr><th>Status</th><th>Seite</th><th>Sprache</th><th>Titel</th><th>Beschreibung</th><th>Hinweise</th></tr>
+    </thead>
+    <tbody>
+    {{ range .Rows }}
+      <tr>
+        <td><span class="studio-pill is-{{ .Level.Class }}">{{ .Level.Label }}</span></td>
+        <td>{{ .Doc.Path }}</td>
+        <td>{{ .Doc.Language }}</td>
+        <td>{{ .Doc.SeoTitle }}</td>
+        <td>{{ .Doc.SeoDescription }}</td>
+        <td>{{ range .Issues }}<div class="hint">{{ .Message }}</div>{{ end }}</td>
+      </tr>
+    {{ end }}
+    </tbody>
+  </table>
+</div>
 {{ else }}
-<p>Keine veröffentlichten Seiten gefunden.</p>
+<p class="studio-empty">Keine veröffentlichten Seiten gefunden.</p>
 {{ end }}
 {{ end }}
 {{ end }}

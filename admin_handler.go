@@ -25,6 +25,7 @@ type pageData struct {
 	Version  string
 	Title    string
 	Icon     string
+	Active   string
 	Rows     []Row
 	Summary  Summary
 	Failed   string
@@ -72,7 +73,7 @@ func (b *seoBundle) serveAudit(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	data := pageData{Version: BundleManifest.Version, Title: "SEO-Audit", Icon: "travel_explore"}
+	data := pageData{Version: BundleManifest.Version, Title: "SEO-Audit", Icon: "travel_explore", Active: "audit"}
 	docs, err := b.collectDocuments(r)
 	if err != nil {
 		data.Failed = "Die Dokumente konnten nicht geladen werden."
@@ -117,7 +118,7 @@ func (b *seoBundle) serveAnalytics(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	renderPage(w, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring"})
+	renderPage(w, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring", Active: "analytics"})
 }
 
 func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {

@@ -164,6 +164,8 @@ func TestAdminRoutesAndMethods(t *testing.T) {
 	}{
 		{http.MethodGet, "/admin/plugins/seo/analytics", http.StatusOK},
 		{http.MethodPost, "/admin/plugins/seo/analytics", http.StatusMethodNotAllowed},
+		{http.MethodGet, "/admin/plugins/seo", http.StatusOK}, // no host: renders the error notice
+		{http.MethodGet, "/admin/plugins/seo/", http.StatusOK},
 		{http.MethodGet, "/admin/plugins/seo/static/seo.css", http.StatusOK},
 		{http.MethodGet, "/admin/plugins/seo/static/../analytics.go", http.StatusNotFound},
 		{http.MethodGet, "/admin/plugins/seo/static/unknown.js", http.StatusNotFound},
@@ -176,6 +178,22 @@ func TestAdminRoutesAndMethods(t *testing.T) {
 		if rec.Code != c.want {
 			t.Errorf("%s %s: want %d, got %d", c.method, c.path, c.want, rec.Code)
 		}
+	}
+}
+
+func TestAuditPageEscapesDocumentTexts(t *testing.T) {
+	rows := Audit([]bundle.Document{doc("/x", "de", `<script>alert(1)</script>`, `"><img src=x onerror=alert(1)>`)})
+	rec := httptest.NewRecorder()
+	renderPage(rec, "audit.html", pageData{Title: "SEO-Audit", Icon: "travel_explore", Active: "audit", Rows: rows, Summary: Summarize(rows)})
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK {
+		t.Fatalf("want 200, got %d", rec.Code)
+	}
+	if strings.Contains(body, "<script>alert(1)</script>") || strings.Contains(body, `"><img`) {
+		t.Fatalf("document texts must be escaped:\n%s", body)
+	}
+	if !strings.Contains(body, "studio-pill is-danger") && !strings.Contains(body, "studio-pill is-warning") {
+		t.Fatalf("status pill missing:\n%s", body)
 	}
 }
 

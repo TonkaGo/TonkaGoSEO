@@ -16,15 +16,15 @@ const (
 	LevelBad
 )
 
-// Class is the CSS modifier of the traffic-light badge.
+// Class is the studio-pill modifier (is-success, is-warning, is-danger).
 func (l Level) Class() string {
 	switch l {
 	case LevelBad:
-		return "bad"
+		return "danger"
 	case LevelWarn:
-		return "warn"
+		return "warning"
 	default:
-		return "ok"
+		return "success"
 	}
 }
 
