@@ -1,0 +1,31 @@
+{{ define "content" }}
+<p>Nur die Kennung eintragen. Das Snippet wird automatisch in den <code>&lt;head&gt;</code> öffentlicher Seiten eingefügt (Layout mit <code>{{ "{{ .Doc.SeoHead }}" }}</code>). Leere Felder schalten den Dienst aus.</p>
+<form id="seo-analytics" class="seo-form" novalidate>
+  <label>Plausible: Domain
+    <input name="plausible_domain" autocomplete="off" placeholder="example.ch">
+    <small class="seo-error" data-error="plausible_domain"></small>
+  </label>
+  <label>Google Analytics 4: Mess-ID
+    <input name="ga4_id" autocomplete="off" placeholder="G-ABC123XYZ">
+    <small class="seo-error" data-error="ga4_id"></small>
+  </label>
+  <label>Matomo: URL
+    <input name="matomo_url" autocomplete="off" placeholder="https://stats.example.ch/">
+    <small class="seo-error" data-error="matomo_url"></small>
+  </label>
+  <label>Matomo: Site-ID
+    <input name="matomo_site_id" autocomplete="off" inputmode="numeric" placeholder="1">
+    <small class="seo-error" data-error="matomo_site_id"></small>
+  </label>
+  <label>Cloudflare Web Analytics: Beacon-Token
+    <input name="cloudflare_token" autocomplete="off" placeholder="32 Zeichen">
+    <small class="seo-error" data-error="cloudflare_token"></small>
+  </label>
+  <label>Google Search Console: Verifizierung (content-Wert)
+    <input name="google_verification" autocomplete="off">
+    <small class="seo-error" data-error="google_verification"></small>
+  </label>
+  <button type="submit" class="btn btn-primary">Speichern</button>
+</form>
+{{ end }}
+{{ define "scripts" }}<script src="/admin/plugins/seo/static/analytics.js"></script>{{ end }}
