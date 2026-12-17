@@ -121,20 +121,52 @@ func (b *seoBundle) serveAnalytics(w http.ResponseWriter, r *http.Request) {
 	renderPage(w, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring", Active: "analytics"})
 }
 
+// scopeResponse is the API answer for one scope. Own is false when a
+// site shows the inherited default settings.
+type scopeResponse struct {
+	Site     string   `json:"site"`
+	Own      bool     `json:"own"`
+	Settings Settings `json:"settings"`
+}
+
 func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 	store, err := b.settingsStore()
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": err.Error()})
 		return
 	}
+	scope := r.URL.Query().Get("site")
+	if !validScope(scope) {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Ungültiger Site-Schlüssel."})
+		return
+	}
 	switch r.Method {
 	case http.MethodGet:
-		s, err := store.Load(r.Context())
+		all, err := store.LoadAll(r.Context())
 		if err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht geladen werden."})
 			return
 		}
-		writeJSON(w, http.StatusOK, s)
+		// A site without its own settings shows the default ones.
+		s, own := resolve(all, scope)
+		writeJSON(w, http.StatusOK, scopeResponse{Site: scope, Own: own, Settings: s})
+	case http.MethodDelete:
+		if scope == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Die Standard-Einstellungen können nicht zurückgesetzt werden, bitte Felder leeren."})
+			return
+		}
+		if err := store.Delete(r.Context(), scope); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht zurückgesetzt werden."})
+			return
+		}
+		b.cache.invalidate()
+		all, err := store.LoadAll(r.Context())
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht geladen werden."})
+			return
+		}
+		s, own := resolve(all, scope)
+		writeJSON(w, http.StatusOK, scopeResponse{Site: scope, Own: own, Settings: s})
 	case http.MethodPut:
 		var s Settings
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
@@ -148,12 +180,12 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Bitte die markierten Felder prüfen.", "errors": errs})
 			return
 		}
-		if err := store.Save(r.Context(), s); err != nil {
+		if err := store.Save(r.Context(), scope, s); err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht gespeichert werden."})
 			return
 		}
-		b.cache.set(s)
-		writeJSON(w, http.StatusOK, s)
+		b.cache.invalidate()
+		writeJSON(w, http.StatusOK, scopeResponse{Site: scope, Own: true, Settings: s})
 	default:
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 	}
