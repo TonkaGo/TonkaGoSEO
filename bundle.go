@@ -29,15 +29,17 @@ var BundleManifest = tonkago.BundleManifest{
 	Description: "SEO audit and analytics snippets for TonkaGo",
 	Permissions: []string{"seo.manage"},
 	Navigation: []tonkago.BundleNavigationItem{
-		{Key: "seo", Label: "SEO", Icon: "travel_explore", Route: "/admin/plugins/seo", Sidebar: true},
-		{Key: "seo-audit", Label: "Audit", Parent: "seo", Route: "/admin/plugins/seo"},
-		{Key: "seo-analytics", Label: "Analytics", Parent: "seo", Route: "/admin/plugins/seo/analytics"},
+		// Group "seo": the entries join the studio's SEO group (next to
+		// robots.txt) instead of the Extensions group.
+		{Key: "seo-audit", Label: "SEO-Audit", Icon: "fact_check", Route: "/admin/plugins/seo", Sidebar: true, Group: "seo"},
+		{Key: "seo-analytics", Label: "Analytics", Icon: "monitoring", Route: "/admin/plugins/seo/analytics", Group: "seo"},
 	},
 	Routes: []tonkago.BundleRoute{
 		{Method: "GET", Path: "/admin/plugins/seo"},
 		{Method: "GET", Path: "/admin/plugins/seo/analytics"},
 		{Method: "GET", Path: "/admin/plugins/seo/analytics/api"},
 		{Method: "PUT", Path: "/admin/plugins/seo/analytics/api"},
+		{Method: "DELETE", Path: "/admin/plugins/seo/analytics/api"},
 	},
 }
 
@@ -100,10 +102,15 @@ func (b *seoBundle) settingsStore() (settingsStore, error) {
 // HeadHTML adds the analytics and verification snippets to the <head>
 // of public pages. It never fails the page: without settings, or on a
 // database error, it adds nothing.
-func (b *seoBundle) HeadHTML(ctx context.Context, _ tonkago.HeadPage) template.HTML {
+func (b *seoBundle) HeadHTML(ctx context.Context, page tonkago.HeadPage) template.HTML {
 	store, err := b.settingsStore()
 	if err != nil {
 		return ""
 	}
-	return b.cache.get(ctx, store).Snippet()
+	scope := page.SiteKey
+	if !validScope(scope) {
+		scope = ""
+	}
+	s, _ := resolve(b.cache.get(ctx, store), scope)
+	return s.Snippet()
 }

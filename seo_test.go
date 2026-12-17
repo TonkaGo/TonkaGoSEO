@@ -2,6 +2,7 @@ package tonkagoseo
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -115,24 +116,83 @@ func TestSnippetSkipsInjectedValues(t *testing.T) {
 }
 
 type fakeStore struct {
-	settings Settings
-	err      error
-	loads    int
+	rows    map[string]Settings
+	err     error
+	loads   int
+	deleted []string
 }
 
-func (f *fakeStore) Load(context.Context) (Settings, error) {
+func newFakeStore() *fakeStore { return &fakeStore{rows: map[string]Settings{}} }
+
+func (f *fakeStore) LoadAll(context.Context) (map[string]Settings, error) {
 	f.loads++
-	return f.settings, f.err
+	if f.err != nil {
+		return nil, f.err
+	}
+	out := make(map[string]Settings, len(f.rows))
+	for k, v := range f.rows {
+		out[k] = v
+	}
+	return out, nil
 }
-func (f *fakeStore) Save(_ context.Context, s Settings) error { f.settings = s; return f.err }
+
+func (f *fakeStore) Save(_ context.Context, scope string, s Settings) error {
+	f.rows[scope] = s
+	return f.err
+}
+
+func (f *fakeStore) Delete(_ context.Context, scope string) error {
+	delete(f.rows, scope)
+	f.deleted = append(f.deleted, scope)
+	return f.err
+}
+
+func TestScopeValidation(t *testing.T) {
+	for _, ok := range []string{"", "main", "shop-ch", "site_2", "a.b"} {
+		if !validScope(ok) {
+			t.Errorf("scope %q must be valid", ok)
+		}
+	}
+	for _, bad := range []string{"-x", "a b", "a:b", "a/b", "../x", `x"y`, strings.Repeat("a", 65)} {
+		if validScope(bad) {
+			t.Errorf("scope %q must be rejected", bad)
+		}
+	}
+	if k := rowKey(""); k != "analytics" {
+		t.Errorf("global row key = %q", k)
+	}
+	if s, ok := scopeOf(rowKey("shop")); !ok || s != "shop" {
+		t.Errorf("scopeOf round trip = %q %v", s, ok)
+	}
+	if _, ok := scopeOf("other"); ok {
+		t.Error("foreign keys must be ignored")
+	}
+}
+
+func TestResolveSiteOverridesDefault(t *testing.T) {
+	all := map[string]Settings{
+		"":     {PlausibleDomain: "example.ch"},
+		"shop": {GA4ID: "G-SHOP1234"},
+	}
+	if s, own := resolve(all, "shop"); !own || s.GA4ID != "G-SHOP1234" || s.PlausibleDomain != "" {
+		t.Fatalf("a site with own settings replaces the default: %+v own=%v", s, own)
+	}
+	if s, own := resolve(all, "blog"); own || s.PlausibleDomain != "example.ch" {
+		t.Fatalf("a site without own settings inherits the default: %+v own=%v", s, own)
+	}
+	if s, own := resolve(all, ""); !own || s.PlausibleDomain != "example.ch" {
+		t.Fatalf("default scope: %+v own=%v", s, own)
+	}
+}
 
 func TestCacheLoadsOncePerTTLAndSurvivesErrors(t *testing.T) {
 	now := time.Unix(1_000, 0)
 	c := newCachedSettings(time.Minute)
 	c.now = func() time.Time { return now }
-	store := &fakeStore{settings: Settings{PlausibleDomain: "example.ch"}}
+	store := newFakeStore()
+	store.rows[""] = Settings{PlausibleDomain: "example.ch"}
 
-	if got := c.get(context.Background(), store); got.PlausibleDomain != "example.ch" {
+	if got := c.get(context.Background(), store); got[""].PlausibleDomain != "example.ch" {
 		t.Fatalf("first load: %+v", got)
 	}
 	c.get(context.Background(), store)
@@ -140,9 +200,15 @@ func TestCacheLoadsOncePerTTLAndSurvivesErrors(t *testing.T) {
 		t.Fatalf("want 1 load within the TTL, got %d", store.loads)
 	}
 
+	c.invalidate()
+	c.get(context.Background(), store)
+	if store.loads != 2 {
+		t.Fatalf("invalidate must force a reload, loads=%d", store.loads)
+	}
+
 	now = now.Add(2 * time.Minute)
 	store.err = errors.New("db down")
-	if got := c.get(context.Background(), store); got.PlausibleDomain != "example.ch" {
+	if got := c.get(context.Background(), store); got[""].PlausibleDomain != "example.ch" {
 		t.Fatalf("a database error must keep the last value, got %+v", got)
 	}
 }
@@ -154,8 +220,31 @@ func TestHeadHTMLWithoutHostAddsNothing(t *testing.T) {
 	}
 }
 
+func TestHeadHTMLPerSite(t *testing.T) {
+	store := newFakeStore()
+	store.rows[""] = Settings{PlausibleDomain: "example.ch"}
+	store.rows["shop"] = Settings{PlausibleDomain: "shop.example.ch"}
+	b := &seoBundle{cache: newCachedSettings(time.Minute), store: store}
+	head := func(site string) string {
+		return string(b.HeadHTML(context.Background(), tonkago.HeadPage{SiteKey: site}))
+	}
+
+	if got := head("shop"); !strings.Contains(got, `data-domain="shop.example.ch"`) || strings.Contains(got, `"example.ch"`) {
+		t.Fatalf("shop must use its own settings: %s", got)
+	}
+	if got := head("blog"); !strings.Contains(got, `data-domain="example.ch"`) {
+		t.Fatalf("blog must inherit the default: %s", got)
+	}
+	if got := head(""); !strings.Contains(got, `data-domain="example.ch"`) {
+		t.Fatalf("no site key must use the default: %s", got)
+	}
+	if got := head(`x"><script>`); !strings.Contains(got, `data-domain="example.ch"`) || strings.Contains(got, "<script>x") {
+		t.Fatalf("an invalid site key must fall back to the default: %s", got)
+	}
+}
+
 func TestAdminRoutesAndMethods(t *testing.T) {
-	b := &seoBundle{cache: newCachedSettings(time.Minute), store: &fakeStore{}}
+	b := &seoBundle{cache: newCachedSettings(time.Minute), store: newFakeStore()}
 	h := b.AdminHandler()
 
 	cases := []struct {
@@ -170,7 +259,9 @@ func TestAdminRoutesAndMethods(t *testing.T) {
 		{http.MethodGet, "/admin/plugins/seo/static/../analytics.go", http.StatusNotFound},
 		{http.MethodGet, "/admin/plugins/seo/static/unknown.js", http.StatusNotFound},
 		{http.MethodGet, "/admin/plugins/seo/nope", http.StatusNotFound},
-		{http.MethodDelete, "/admin/plugins/seo/analytics/api", http.StatusMethodNotAllowed},
+		{http.MethodPost, "/admin/plugins/seo/analytics/api", http.StatusMethodNotAllowed},
+		{http.MethodDelete, "/admin/plugins/seo/analytics/api", http.StatusBadRequest}, // the default can not be deleted
+		{http.MethodGet, "/admin/plugins/seo/analytics/api?site=a%20b", http.StatusBadRequest},
 	}
 	for _, c := range cases {
 		rec := httptest.NewRecorder()
@@ -197,32 +288,52 @@ func TestAuditPageEscapesDocumentTexts(t *testing.T) {
 	}
 }
 
-func TestAPIRejectsInvalidAndSavesValid(t *testing.T) {
-	store := &fakeStore{}
+func TestAPIPerSiteSaveInheritAndReset(t *testing.T) {
+	store := newFakeStore()
 	b := &seoBundle{cache: newCachedSettings(time.Minute), store: store}
 	h := b.AdminHandler()
-	put := func(body string) *httptest.ResponseRecorder {
+	const api = "/admin/plugins/seo/analytics/api"
+	do := func(method, query, body string) (int, scopeResponse) {
 		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/admin/plugins/seo/analytics/api", strings.NewReader(body)))
-		return rec
+		h.ServeHTTP(rec, httptest.NewRequest(method, api+query, strings.NewReader(body)))
+		var out scopeResponse
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
 	}
 
-	if rec := put(`{"ga4_id":"nope"}`); rec.Code != http.StatusBadRequest {
-		t.Fatalf("invalid value: want 400, got %d", rec.Code)
+	if code, _ := do(http.MethodPut, "", `{"ga4_id":"nope"}`); code != http.StatusBadRequest {
+		t.Fatalf("invalid value: want 400, got %d", code)
 	}
-	if store.settings != (Settings{}) {
-		t.Fatalf("invalid value must not be stored: %+v", store.settings)
+	if len(store.rows) != 0 {
+		t.Fatalf("invalid value must not be stored: %+v", store.rows)
 	}
-	if rec := put(`{"unknown_field":"x"}`); rec.Code != http.StatusBadRequest {
-		t.Fatalf("unknown field: want 400, got %d", rec.Code)
+	if code, _ := do(http.MethodPut, "", `{"unknown_field":"x"}`); code != http.StatusBadRequest {
+		t.Fatalf("unknown field: want 400, got %d", code)
 	}
-	if rec := put(`{"ga4_id":" g-abc123xyz "}`); rec.Code != http.StatusOK {
-		t.Fatalf("valid value: want 200, got %d: %s", rec.Code, rec.Body.String())
+
+	if code, got := do(http.MethodPut, "", `{"plausible_domain":" Example.CH "}`); code != http.StatusOK || got.Settings.PlausibleDomain != "example.ch" || !got.Own {
+		t.Fatalf("default save: %d %+v", code, got)
 	}
-	if store.settings.GA4ID != "G-ABC123XYZ" {
-		t.Fatalf("value must be normalized, got %q", store.settings.GA4ID)
+	if store.rows[""].PlausibleDomain != "example.ch" {
+		t.Fatalf("value must be normalized, got %+v", store.rows)
 	}
-	if got := b.cache.get(context.Background(), store); got.GA4ID != "G-ABC123XYZ" {
-		t.Fatalf("cache must hold the saved value, got %+v", got)
+
+	// A site without own settings shows the default.
+	if code, got := do(http.MethodGet, "?site=shop", ""); code != http.StatusOK || got.Own || got.Settings.PlausibleDomain != "example.ch" {
+		t.Fatalf("inherit: %d %+v", code, got)
+	}
+	// Saving for the site creates its own settings and leaves the default alone.
+	if code, got := do(http.MethodPut, "?site=shop", `{"ga4_id":"g-shop1234"}`); code != http.StatusOK || !got.Own || got.Settings.GA4ID != "G-SHOP1234" {
+		t.Fatalf("site save: %d %+v", code, got)
+	}
+	if store.rows[""].GA4ID != "" || store.rows["shop"].PlausibleDomain != "" {
+		t.Fatalf("scopes must stay independent: %+v", store.rows)
+	}
+	// Reset removes the own settings; the site inherits again.
+	if code, got := do(http.MethodDelete, "?site=shop", ""); code != http.StatusOK || got.Own || got.Settings.PlausibleDomain != "example.ch" {
+		t.Fatalf("reset: %d %+v", code, got)
+	}
+	if _, ok := store.rows["shop"]; ok {
+		t.Fatalf("own settings must be deleted: %+v", store.rows)
 	}
 }

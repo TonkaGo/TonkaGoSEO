@@ -3,6 +3,13 @@
   <div class="studio-cards">
     <section class="studio-card is-wide">
       <header><span class="material-symbol" aria-hidden="true">monitoring</span><h2>Analytics</h2></header>
+      <div class="studio-field">
+        <label for="seo-site">Gilt für</label>
+        <select id="seo-site">
+          <option value="">Alle Sites (Standard)</option>
+        </select>
+        <small id="seo-scope-hint" class="hint"></small>
+      </div>
       <p class="hint">Nur die Kennung eintragen. Das Snippet wird automatisch in den <code>&lt;head&gt;</code> öffentlicher Seiten eingefügt (Layout mit <code>{{ "{{ .Doc.SeoHead }}" }}</code>). Leere Felder schalten den Dienst aus.</p>
       <div class="studio-card-fields">
         <div class="studio-field">
@@ -38,6 +45,7 @@
       </div>
       <div class="studio-card-actions">
         <button type="submit" class="primary">Speichern</button>
+        <button type="button" id="seo-reset" class="ghost" hidden>Auf Standard zurücksetzen</button>
       </div>
     </section>
   </div>
