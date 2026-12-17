@@ -1,0 +1,109 @@
+// Package tonkagoseo is the SEO bundle of TonkaGo: an audit of the SEO
+// texts of all pages and the analytics / verification snippets for the
+// public <head>.
+//
+// Register it in the project binary with
+//
+//	tonkago.WithBundle(tonkagoseo.Bundle())
+package tonkagoseo
+
+import (
+	"context"
+	"errors"
+	"html/template"
+	"io/fs"
+	"net/http"
+	"sync"
+	"time"
+
+	"github.com/TonkaGo/TonkaGoSEO/migrations"
+	"github.com/tonkago/tonkago"
+	"github.com/tonkago/tonkago/bundle"
+)
+
+// BundleManifest is the public description of the bundle.
+var BundleManifest = tonkago.BundleManifest{
+	Key:         "seo",
+	Name:        "TonkaGoSEO",
+	Version:     "0.1.0",
+	Description: "SEO audit and analytics snippets for TonkaGo",
+	Permissions: []string{"seo.manage"},
+	Navigation: []tonkago.BundleNavigationItem{
+		{Key: "seo", Label: "SEO", Icon: "travel_explore", Route: "/admin/plugins/seo", Sidebar: true},
+		{Key: "seo-audit", Label: "Audit", Parent: "seo", Route: "/admin/plugins/seo"},
+		{Key: "seo-analytics", Label: "Analytics", Parent: "seo", Route: "/admin/plugins/seo/analytics"},
+	},
+	Routes: []tonkago.BundleRoute{
+		{Method: "GET", Path: "/admin/plugins/seo"},
+		{Method: "GET", Path: "/admin/plugins/seo/analytics"},
+		{Method: "GET", Path: "/admin/plugins/seo/analytics/api"},
+		{Method: "PUT", Path: "/admin/plugins/seo/analytics/api"},
+	},
+}
+
+var (
+	_ tonkago.Bundle           = (*seoBundle)(nil)
+	_ tonkago.HeadProvider     = (*seoBundle)(nil)
+	_ bundle.HostAware         = (*seoBundle)(nil)
+	_ bundle.MigrationProvider = (*seoBundle)(nil)
+)
+
+// settingsCacheTTL is how long the head snippet settings stay in memory.
+const settingsCacheTTL = 60 * time.Second
+
+var errNoHost = errors.New("Core-Host nicht verfügbar.")
+
+type seoBundle struct {
+	mu    sync.Mutex
+	host  bundle.Host
+	store settingsStore
+	cache *cachedSettings
+}
+
+// Bundle returns the bundle for registration with tonkago.WithBundle.
+func Bundle() tonkago.Bundle {
+	return &seoBundle{cache: newCachedSettings(settingsCacheTTL)}
+}
+
+func (b *seoBundle) Manifest() tonkago.BundleManifest { return BundleManifest }
+
+func (b *seoBundle) AdminHandler() http.Handler { return http.HandlerFunc(b.serveAdmin) }
+
+// Migrations exposes the bundle migrations (version table goose_bundle_seo).
+func (b *seoBundle) Migrations() fs.FS { return migrations.FS }
+
+// BindHost receives the core host.
+func (b *seoBundle) BindHost(h bundle.Host) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.host = h
+}
+
+// settingsStore lazily builds the store on the bundle's own tables.
+func (b *seoBundle) settingsStore() (settingsStore, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.store != nil {
+		return b.store, nil
+	}
+	if b.host == nil {
+		return nil, errNoHost
+	}
+	db := b.host.DB()
+	if db == nil {
+		return nil, errors.New("seo bundle: database not available")
+	}
+	b.store = pgSettingsStore{db: db}
+	return b.store, nil
+}
+
+// HeadHTML adds the analytics and verification snippets to the <head>
+// of public pages. It never fails the page: without settings, or on a
+// database error, it adds nothing.
+func (b *seoBundle) HeadHTML(ctx context.Context, _ tonkago.HeadPage) template.HTML {
+	store, err := b.settingsStore()
+	if err != nil {
+		return ""
+	}
+	return b.cache.get(ctx, store).Snippet()
+}

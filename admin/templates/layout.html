@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TonkaGoSEO</title>
+  <link rel="stylesheet" href="/admin/plugin-ui.css">
+  <link rel="stylesheet" href="/admin/plugins/seo/static/seo.css">
+</head>
+<body class="plugin-page">
+  <header class="page-head">
+    <span class="page-head-icon"><span class="material-symbol" aria-hidden="true">{{ .Icon }}</span></span>
+    <div class="page-head-titles">
+      <h1 class="page-head-title">{{ .Title }}</h1>
+      <span class="page-head-meta">SEO-Bundle {{ .Version }}</span>
+    </div>
+  </header>
+  <div id="notice" class="plugin-notice is-info" role="status" hidden></div>
+  <main class="plugin-body seo-admin"><div class="studio-page">{{ template "content" . }}</div></main>
+  {{ template "scripts" . }}
+</body>
+</html>
+{{ define "scripts" }}{{ end }}

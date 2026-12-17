@@ -1,0 +1,181 @@
+package tonkagoseo
+
+import (
+	"bytes"
+	"encoding/json"
+	"html/template"
+	"io/fs"
+	"net/http"
+	"strings"
+
+	seoadmin "github.com/TonkaGo/TonkaGoSEO/admin"
+	"github.com/tonkago/tonkago/bundle"
+)
+
+const (
+	pathAudit     = "/admin/plugins/seo"
+	pathAnalytics = "/admin/plugins/seo/analytics"
+	pathAPI       = "/admin/plugins/seo/analytics/api"
+	pathStatic    = "/admin/plugins/seo/static/"
+	maxBodyBytes  = 8 << 10
+	auditPerPage  = 500
+)
+
+type pageData struct {
+	Version  string
+	Title    string
+	Icon     string
+	Rows     []Row
+	Summary  Summary
+	Failed   string
+	Settings Settings
+}
+
+func (b *seoBundle) serveAdmin(w http.ResponseWriter, r *http.Request) {
+	path := strings.TrimSuffix(r.URL.Path, "/")
+	switch {
+	case strings.HasPrefix(path, strings.TrimSuffix(pathStatic, "/")+"/"):
+		serveStatic(w, r, strings.TrimPrefix(path, pathStatic))
+	case path == pathAudit:
+		b.serveAudit(w, r)
+	case path == pathAnalytics:
+		b.serveAnalytics(w, r)
+	case path == pathAPI:
+		b.serveAPI(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+var staticTypes = map[string]string{
+	"seo.css":      "text/css; charset=utf-8",
+	"analytics.js": "text/javascript; charset=utf-8",
+}
+
+func serveStatic(w http.ResponseWriter, r *http.Request, name string) {
+	ct, ok := staticTypes[name]
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	data, err := fs.ReadFile(seoadmin.Files, "static/"+name)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", ct)
+	_, _ = w.Write(data)
+}
+
+func (b *seoBundle) serveAudit(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	data := pageData{Version: BundleManifest.Version, Title: "SEO-Audit", Icon: "travel_explore"}
+	docs, err := b.collectDocuments(r)
+	if err != nil {
+		data.Failed = "Die Dokumente konnten nicht geladen werden."
+	} else {
+		data.Rows = Audit(docs)
+		data.Summary = Summarize(data.Rows)
+	}
+	renderPage(w, "audit.html", data)
+}
+
+// collectDocuments reads every published page the studio user may
+// view, page by page, through the rights-scoped host API.
+func (b *seoBundle) collectDocuments(r *http.Request) ([]bundle.Document, error) {
+	b.mu.Lock()
+	host := b.host
+	b.mu.Unlock()
+	if host == nil {
+		return nil, errNoHost
+	}
+	access, err := host.AccessFromRequest(r)
+	if err != nil {
+		return nil, err
+	}
+	published := true
+	var docs []bundle.Document
+	for page := 1; ; page++ {
+		res, err := host.ListDocuments(r.Context(), access, bundle.DocumentFilter{
+			Type: "page", Published: &published, Page: page, PerPage: auditPerPage,
+		})
+		if err != nil {
+			return nil, err
+		}
+		docs = append(docs, res.Items...)
+		if len(res.Items) == 0 || int64(len(docs)) >= res.Total {
+			return docs, nil
+		}
+	}
+}
+
+func (b *seoBundle) serveAnalytics(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	renderPage(w, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring"})
+}
+
+func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
+	store, err := b.settingsStore()
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": err.Error()})
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+		s, err := store.Load(r.Context())
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht geladen werden."})
+			return
+		}
+		writeJSON(w, http.StatusOK, s)
+	case http.MethodPut:
+		var s Settings
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&s); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Ungültige Anfrage."})
+			return
+		}
+		s.Normalize()
+		if errs := s.Validate(); len(errs) > 0 {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Bitte die markierten Felder prüfen.", "errors": errs})
+			return
+		}
+		if err := store.Save(r.Context(), s); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht gespeichert werden."})
+			return
+		}
+		b.cache.set(s)
+		writeJSON(w, http.StatusOK, s)
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func renderPage(w http.ResponseWriter, name string, data pageData) {
+	tmpl, err := template.ParseFS(seoadmin.Files, "templates/layout.html", "templates/"+name)
+	if err != nil {
+		http.Error(w, "failed to load seo template", http.StatusInternalServerError)
+		return
+	}
+	var out bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&out, "layout.html", data); err != nil {
+		http.Error(w, "failed to render seo template", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write(out.Bytes())
+}
