@@ -1,48 +1,38 @@
 # TonkaGoSEO
 
-> **Status: noch nicht umgesetzt.** Dieses Repo ist ein Platzhalter und eine
-> Erinnerung. Der Core ist vorbereitet (siehe unten); das Bundle selbst fehlt.
+SEO-Bundle für TonkaGo: Audit der SEO-Texte aller Seiten und Analytics-/
+Verifizierungs-Snippets für den `<head>`.
 
-SEO-Bundle für TonkaGo: Überblick über alle SEO-Inhalte, Anbindung an
-Analyse-Tools und Statistik-Karten im Studio-Dashboard.
+Registrierung im Projekt-Binary:
 
-## Geplanter Umfang
+```go
+tonkago.WithBundle(tonkagoseo.Bundle())
+```
 
-1. **SEO-Übersicht** (Studio-Seite unter Admin): alle Dokumente mit Titel,
-   Description, Canonical, Robots und OG-Bild; Audit mit Ampel (fehlend,
-   doppelt, zu lang/kurz), filter- und sortierbar, Klick öffnet das Dokument.
-2. **Analytics-Einstellungen** (eigene SEO-Seite): nur Key/ID angeben, das
-   Snippet kommt automatisch in den `<head>` (Google Analytics 4, Matomo,
-   Plausible, Cloudflare Web Analytics, Search-Console-Verifizierung).
-3. **Statistiken im Dashboard**: Besucher, Top-Seiten, bei Cloudflare auch
-   Anfragen und blockierte Angriffe. Zuerst Plausible und Cloudflare (ein
-   Token genügt); Google Analytics braucht OAuth bzw. ein Service-Konto.
-4. **robots.txt-Verwaltung für Multisite**: Editor je Site (mehrzeilig, Vorschau,
-   Sitemap-Zeile automatisch), Vorlagen („alles erlauben", „alles sperren" für
-   Staging, „Admin sperren"), Syntaxprüfung, Warnung bei gesperrter Produktiv-Site,
-   Übersicht aller Sites. Gespeichert wird im Core als Website-Einstellung
-   `robots_txt` (je Site oder global); `/robots.txt` liefert der Core schon.
-5. Zugangsdaten verschlüsselt speichern, Abrufe cachen (Cron-Job), Rechte
-   über `host.Can`.
+Im Layout muss `{{ .Doc.SeoHead }}` stehen, sonst erscheinen weder die
+SEO-Tags des Cores noch die Snippets des Bundles.
 
-## Was der Core schon bereitstellt
+## Umfang
 
-| Baustein | Zweck |
-|---|---|
-| `{{ .Doc.SeoHead }}` | Layout-Helfer: description, canonical, robots, Open Graph, Twitter-Card |
-| `tonkago.HeadProvider` | das Bundle liefert Markup für den `<head>` (Analytics-Snippet) |
-| `tonkago.DashboardProvider` | das Bundle liefert Karten für das Studio-Dashboard |
-| `/robots.txt` | Standard plus Website-Einstellung `robots_txt` |
-| `host.ListDocuments` / `GetDocument` | Dokumentdaten für die Übersicht |
+1. **Audit** (`/admin/plugins/seo`): alle veröffentlichten Seiten mit Titel
+   und Beschreibung; Ampel für fehlend, zu kurz/lang (30–60 bzw. 70–160
+   Zeichen) und doppelt (je Sprache).
+2. **Analytics** (`/admin/plugins/seo/analytics`): nur Kennung eintragen
+   (Plausible, Google Analytics 4, Matomo, Cloudflare Web Analytics,
+   Search-Console-Verifizierung). Werte werden streng geprüft; das Snippet
+   wird nur aus gültigen Werten gebaut (`tonkago.HeadProvider`).
 
-Details: `docs/bundles.md` im Core (Abschnitt „SEO-Head und Dashboard-Karten").
+Rechte: `seo.manage`. Eigene Tabelle `seo_settings` (Migration `920001`;
+Versionsnummern unter der Core-Reihe werden vom Core als „angewendet"
+übernommen, deshalb hohe Nummern wie beim AI-Bundle).
 
-## Offen vor dem Start
+## Nicht im Bundle
 
-- Prüfen, ob `host.GetDocument` alle SEO-Felder liefert (Canonical, Robots,
-  OG-Bild) oder ob der Core sie ergänzen muss.
-- Bundle-Key, Manifest, Berechtigung (`seo.manage`) festlegen.
-- Verschlüsselte Ablage von API-Tokens klären (Core-Secret-Store oder eigenes
-  Feld mit Master-Key).
+- **robots.txt-Verwaltung**: liegt im Studio (Core, Website-Einstellung
+  `robots_txt`).
+- **Dashboard-Statistiken** (Besucher, Top-Seiten): offen, braucht eine
+  Ablage für API-Tokens und `tonkago.DashboardProvider`.
+- **Canonical, Robots, OG-Bild im Audit**: `bundle.Document` liefert die
+  Felder noch nicht.
 
 Vorbild für den Aufbau: `TonkaGoNewsletter` und `TonkaGoShop`.
