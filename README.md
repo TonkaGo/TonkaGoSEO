@@ -36,3 +36,7 @@ Versionsnummern unter der Core-Reihe werden vom Core als „angewendet"
   Felder noch nicht.
 
 Vorbild für den Aufbau: `TonkaGoNewsletter` und `TonkaGoShop`.
+
+## Lizenz
+
+**PolyForm Shield 1.0.0** – siehe [LICENSE](LICENSE). Kommerzielle Nutzung erlaubt, Konkurrenzprodukte untersagt. Der Name "TonkaGo" ist Marke, siehe [TRADEMARK.md](TRADEMARK.md).
