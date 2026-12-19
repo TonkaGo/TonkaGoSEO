@@ -12,6 +12,7 @@ import (
 
 	"github.com/tonkago/tonkago"
 	"github.com/tonkago/tonkago/bundle"
+	"github.com/tonkago/tonkago/bundle/bundletest"
 )
 
 func doc(path, lang, title, desc string) bundle.Document {
@@ -285,6 +286,39 @@ func TestAuditPageEscapesDocumentTexts(t *testing.T) {
 	}
 	if !strings.Contains(body, "studio-pill is-danger") && !strings.Contains(body, "studio-pill is-warning") {
 		t.Fatalf("status pill missing:\n%s", body)
+	}
+}
+
+type accessHost struct {
+	bundle.Host
+	access bundle.Access
+}
+
+func (h accessHost) AccessFromRequest(*http.Request) (bundle.Access, error) { return h.access, nil }
+
+// Matomo loads its script from the stored address: only administrators
+// may name a new one.
+func TestNewMatomoAddressNeedsAdmin(t *testing.T) {
+	store := newFakeStore()
+	save := func(access bundle.Access, query, address string) (int, string) {
+		b := &seoBundle{cache: newCachedSettings(time.Minute), store: store, host: accessHost{access: access}}
+		rec := httptest.NewRecorder()
+		b.AdminHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/admin/plugins/seo/analytics/api"+query,
+			strings.NewReader(`{"matomo_url":"`+address+`","matomo_site_id":"1"}`)))
+		return rec.Code, rec.Body.String()
+	}
+	editor, admin := bundletest.UserAccess(t, 5, false, "seo.manage"), bundletest.UserAccess(t, 1, true)
+	if code, body := save(editor, "", "https://evil.example/x/"); code != http.StatusForbidden || !strings.Contains(body, "matomo_url") || len(store.rows) != 0 {
+		t.Fatalf("editor: %d %s %+v", code, body, store.rows)
+	}
+	if code, body := save(admin, "", "https://stats.example.ch/"); code != http.StatusOK {
+		t.Fatalf("admin: %d %s", code, body)
+	}
+	if code, body := save(editor, "?site=shop", "https://stats.example.ch"); code != http.StatusOK {
+		t.Fatalf("editor with a known address: %d %s", code, body)
+	}
+	if code, _ := save(editor, "?site=shop", "https://stats.example.ch.evil.example/"); code != http.StatusForbidden {
+		t.Fatalf("editor with a similar address: %d", code)
 	}
 }
 

@@ -56,7 +56,9 @@ Nur die Kennung eintragen, das Snippet baut das Bundle:
 | Cloudflare Web Analytics | Token | 32 Zeichen, 0–9 und a–f |
 | Google Search Console | Bestätigungscode | Inhalt des Meta-Tags |
 
-Ungültige Werte lehnt das Bundle ab, freien Code nimmt es nicht an.
+Ungültige Werte lehnt das Bundle ab, freien Code nimmt es nicht an. Eine neue
+Matomo-Adresse dürfen nur Administratoren eintragen, weil von dort ein Skript auf
+jede öffentliche Seite geladen wird.
 
 **Mehrere Websites:** Der Standard gilt überall. Eine Website kann eigene Werte
 bekommen und kehrt mit dem Löschen zum Standard zurück. Änderungen erscheinen

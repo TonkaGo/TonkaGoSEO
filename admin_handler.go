@@ -3,6 +3,7 @@ package tonkagoseo
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"html/template"
 	"io/fs"
 	"net/http"
@@ -180,6 +181,15 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Bitte die markierten Felder prüfen.", "errors": errs})
 			return
 		}
+		if err := b.checkScriptOrigin(r, store, s); err != nil {
+			if !errors.Is(err, errScriptOrigin) {
+				writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht geprüft werden."})
+				return
+			}
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": "Bitte die markierten Felder prüfen.",
+				"errors": map[string]string{"matomo_url": err.Error()}})
+			return
+		}
 		if err := store.Save(r.Context(), scope, s); err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht gespeichert werden."})
 			return
@@ -189,6 +199,41 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 	}
+}
+
+var errScriptOrigin = errors.New("Eine neue Matomo-Adresse dürfen nur Administratoren eintragen.")
+
+// checkScriptOrigin keeps the choice of a script server with the
+// administrators: Matomo loads its script from the given address into
+// every public page. All other services have a fixed address. An address
+// that is already in use for one of the sites is free for everyone.
+func (b *seoBundle) checkScriptOrigin(r *http.Request, store settingsStore, s Settings) error {
+	if s.MatomoURL == "" {
+		return nil
+	}
+	all, err := store.LoadAll(r.Context())
+	if err != nil {
+		return err
+	}
+	for _, stored := range all {
+		if strings.TrimSuffix(stored.MatomoURL, "/") == strings.TrimSuffix(s.MatomoURL, "/") {
+			return nil
+		}
+	}
+	b.mu.Lock()
+	host := b.host
+	b.mu.Unlock()
+	if host == nil {
+		return errNoHost
+	}
+	access, err := host.AccessFromRequest(r)
+	if err != nil {
+		return err
+	}
+	if !access.IsAdmin() {
+		return errScriptOrigin
+	}
+	return nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

@@ -10,7 +10,9 @@ import (
 // Settings are the analytics and verification values the site owner
 // maintains. Only plain identifiers are stored, never scripts: the
 // head snippets are built from these values and nothing else, so an
-// editor cannot inject markup through the settings.
+// editor cannot inject markup through the settings. The Matomo address
+// names the server of a script, so only administrators may introduce a
+// new one (checkScriptOrigin).
 type Settings struct {
 	PlausibleDomain    string `json:"plausible_domain"`
 	GA4ID              string `json:"ga4_id"`
