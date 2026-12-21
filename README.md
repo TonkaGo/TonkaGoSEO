@@ -1,14 +1,15 @@
 # TonkaGoSEO
 
-SEO-Bundle für [TonkaGo](https://github.com/TonkaGo/TonkaGoCore): Es prüft Titel
-und Beschreibungen aller Seiten und bindet Analytics ein, ohne dass jemand
-Code in ein Template kopiert.
+SEO bundle for [TonkaGo](https://github.com/TonkaGo/TonkaGoCore). It checks the titles
+and descriptions of all pages and adds analytics without anybody copying code into a
+template.
 
-Im Studio erscheint dafür der Menüpunkt **SEO** mit zwei Seiten.
+In the studio it adds two pages to the group **SEO**: **SEO-Audit** and **Analytics**.
+Their texts are in German.
 
-## Einbauen
+## Installation
 
-1. Bundle in `cmd/tonkago/main.go` registrieren und das Image neu bauen:
+1. Register the bundle in `cmd/tonkago/main.go` and rebuild the image:
 
    ```go
    import tonkagoseo "github.com/TonkaGo/TonkaGoSEO"
@@ -18,8 +19,8 @@ Im Studio erscheint dafür der Menüpunkt **SEO** mit zwei Seiten.
    )
    ```
 
-2. Im Layout muss im `<head>` diese Zeile stehen. Ohne sie fehlen die SEO-Tags
-   des Cores und die Snippets des Bundles:
+2. The layout must contain this line in the `<head>`. Without it the SEO tags of the
+   core and the snippets of the bundle are missing:
 
    ```html
    <head>
@@ -27,59 +28,63 @@ Im Studio erscheint dafür der Menüpunkt **SEO** mit zwei Seiten.
    </head>
    ```
 
-3. Rolle unter **Rollen & Rechte** das Recht `seo.manage` geben.
+3. Give a role the right `seo.manage` under **Roles & rights**.
 
-Die Tabelle `seo_settings` legt das Bundle beim Start selbst an.
+The bundle creates its table `seo_settings` at startup.
 
-## SEO-Prüfung
+## Check compatibility before interpreting results
 
-Die Seite listet alle veröffentlichten Seiten und markiert, was fehlt:
+The audit in this revision requests the legacy type `page`. Core installations that store pages as `document` can return an empty report even with published content. Confirm that a published document visible to your account appears in the report before treating an empty list as a successful audit. Analytics injection uses a separate rendering path.
 
-| Prüfung | Titel | Beschreibung |
+## SEO check
+
+For each published page returned by the host, the audit performs these checks.
+
+| Check | Title | Description |
 |---|---|---|
-| fehlt | ja | ja |
-| Länge | 30–60 Zeichen | 70–160 Zeichen |
-| doppelt innerhalb einer Sprache | ja | ja |
+| missing | yes | yes |
+| length | 30–60 characters | 70–160 characters |
+| duplicate within one language | yes | yes |
 
-Geändert werden die Texte im Editor der jeweiligen Seite. Tote Links, Alt-Texte und Überschriften
-prüft das Bundle [TonkaGoAI](https://github.com/TonkaGo/TonkaGoAI).
+The texts are changed in the editor of each page. Dead links, alt texts and headings
+are checked by the bundle [TonkaGoAI](https://github.com/TonkaGo/TonkaGoAI).
 
 ## Analytics
 
-Nur die Kennung eintragen, das Snippet baut das Bundle:
+Enter only the identifier; the bundle builds the snippet:
 
-| Dienst | Kennung | Beispiel |
+| Service | Identifier | Example |
 |---|---|---|
-| Plausible | Domain | `example.com` |
-| Google Analytics 4 | Mess-ID | `G-ABC1234567` |
-| Matomo | Adresse und Site-ID | `https://matomo.example.com/`, `1` |
-| Cloudflare Web Analytics | Token | 32 Zeichen, 0–9 und a–f |
-| Google Search Console | Bestätigungscode | Inhalt des Meta-Tags |
+| Plausible | domain | `example.com` |
+| Google Analytics 4 | measurement ID | `G-ABC1234567` |
+| Matomo | address and site ID | `https://matomo.example.com/`, `1` |
+| Cloudflare Web Analytics | token | 32 characters, 0–9 and a–f |
+| Google Search Console | verification code | content of the meta tag |
 
-Ungültige Werte lehnt das Bundle ab, freien Code nimmt es nicht an. Eine neue
-Matomo-Adresse dürfen nur Administratoren eintragen, weil von dort ein Skript auf
-jede öffentliche Seite geladen wird.
+The bundle rejects invalid values and accepts no free code. Only administrators may
+enter a new Matomo address, because a script is loaded from there into every public
+page. An address that is already stored for one of the sites can be used by everyone
+with the right `seo.manage`.
 
-**Mehrere Websites:** Der Standard gilt überall. Eine Website kann eigene Werte
-bekommen und kehrt mit dem Löschen zum Standard zurück. Änderungen erscheinen
-nach höchstens 60 Sekunden, auf statischen Seiten nach dem nächsten Erzeugen.
+**Several sites:** the default applies everywhere. A site can get its own values and
+returns to the default when they are deleted. Changes appear after 60 seconds at most,
+on static pages after the next generation.
 
-Ein Cookie-Banner bringt das Bundle nicht mit. Ob dein Dienst eine Einwilligung
-braucht, musst du selbst klären.
+The bundle does not include a cookie banner. You have to find out yourself whether your
+service needs a consent.
 
-## Schnittstelle
+## API
 
-Mit Anmeldung und CSRF-Token wie in der
-[Admin-API](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/api.md):
+With login and CSRF token as in the
+[admin API](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/api.md):
 
-| Aufruf | Wirkung |
+| Call | Effect |
 |---|---|
-| `GET /admin/plugins/seo/analytics/api?site=KEY` | Werte lesen |
-| `PUT /admin/plugins/seo/analytics/api?site=KEY` | Werte speichern |
-| `DELETE /admin/plugins/seo/analytics/api?site=KEY` | eigene Werte der Website löschen |
+| `GET /admin/plugins/seo/analytics/api?site=KEY` | read the values |
+| `PUT /admin/plugins/seo/analytics/api?site=KEY` | save the values; `403` for a new Matomo address without admin rights |
+| `DELETE /admin/plugins/seo/analytics/api?site=KEY` | delete the own values of the site |
 
-`KEY` ist der Schlüssel der Website. Ohne `site` gelten Lesen und Speichern für
-den Standard.
+`KEY` is the key of the site. Without `site`, reading and saving apply to the default.
 
 ```json
 {
@@ -92,20 +97,19 @@ den Standard.
 }
 ```
 
-## Was woanders liegt
+## What lives elsewhere
 
-- **robots.txt:** im Studio in den Website-Einstellungen.
-- **Titel, Beschreibung, Canonical, Robots einer Seite:** im Editor der Seite.
+- **robots.txt:** in the studio, in the group **SEO** next to the pages of this bundle.
+- **Title, description, canonical and robots of a page:** in the editor of the page.
 
-## Entwicklung
+## Development
 
 ```bash
 gofmt -l . && go vet ./... && go test ./...
 ```
 
-Migrationen beginnen bei `920001`, damit sie sich nicht mit denen des Cores
-überschneiden.
+Migrations start at `920001` so that they do not overlap with those of the core.
 
-## Lizenz
+## License
 
-**PolyForm Shield 1.0.0** – siehe [LICENSE](LICENSE). Kommerzielle Nutzung erlaubt, Konkurrenzprodukte untersagt. Der Name "TonkaGo" ist Marke, siehe [TRADEMARK.md](TRADEMARK.md).
+**PolyForm Shield 1.0.0**, see [LICENSE](LICENSE). Commercial use is allowed, competing products are not. The name "TonkaGo" is a trademark, see [TRADEMARK.md](TRADEMARK.md).
