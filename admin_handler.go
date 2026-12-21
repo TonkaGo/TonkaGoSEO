@@ -73,13 +73,13 @@ func serveStatic(w http.ResponseWriter, r *http.Request, name string) {
 
 func (b *seoBundle) serveAudit(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		http.Error(w, bundle.Translator(r)("Method not allowed."), http.StatusMethodNotAllowed)
 		return
 	}
 	data := pageData{Version: BundleManifest.Version, Title: "SEO audit", Icon: "travel_explore", Active: "audit"}
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil || len(query["site"]) > 1 {
-		http.Error(w, "invalid site selection", http.StatusBadRequest)
+		http.Error(w, bundle.Translator(r)("Invalid site selection."), http.StatusBadRequest)
 		return
 	}
 	docs, err := b.collectDocuments(r)
@@ -133,7 +133,7 @@ func (b *seoBundle) collectDocuments(r *http.Request) ([]bundle.Document, error)
 
 func (b *seoBundle) serveAnalytics(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		http.Error(w, bundle.Translator(r)("Method not allowed."), http.StatusMethodNotAllowed)
 		return
 	}
 	renderPage(w, r, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring", Active: "analytics"})
@@ -155,18 +155,18 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	scope := r.URL.Query().Get("site")
 	if caller, ok := bundle.RequestAccess(r); ok && !caller.HasSiteKey("seo.manage", scope) {
-		http.Error(w, "forbidden", http.StatusForbidden)
+		http.Error(w, bundle.Translator(r)("Access denied."), http.StatusForbidden)
 		return
 	}
 	if !validScope(scope) {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Ungültiger Site-Schlüssel."})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": bundle.Translator(r)("Invalid site key.")})
 		return
 	}
 	switch r.Method {
 	case http.MethodGet:
 		all, err := store.LoadAll(r.Context())
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht geladen werden."})
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": bundle.Translator(r)("Could not load settings.")})
 			return
 		}
 		// A site without its own settings shows the default ones.
@@ -174,17 +174,17 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, scopeResponse{Site: scope, Own: own, Settings: s})
 	case http.MethodDelete:
 		if scope == "" {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Die Standard-Einstellungen können nicht zurückgesetzt werden, bitte Felder leeren."})
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": bundle.Translator(r)("Clear the fields to reset the defaults.")})
 			return
 		}
 		if err := store.Delete(r.Context(), scope); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht zurückgesetzt werden."})
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": bundle.Translator(r)("Could not reset settings.")})
 			return
 		}
 		b.cache.invalidate()
 		all, err := store.LoadAll(r.Context())
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht geladen werden."})
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": bundle.Translator(r)("Could not load settings.")})
 			return
 		}
 		s, own := resolve(all, scope)
@@ -194,31 +194,35 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 		dec.DisallowUnknownFields()
 		if err := dec.Decode(&s); err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Ungültige Anfrage."})
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": bundle.Translator(r)("Invalid request.")})
 			return
 		}
 		s.Normalize()
 		if errs := s.Validate(); len(errs) > 0 {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Bitte die markierten Felder prüfen.", "errors": errs})
+			t := bundle.Translator(r)
+			for field, label := range errs {
+				errs[field] = t(label)
+			}
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": bundle.Translator(r)("Check the highlighted fields."), "errors": errs})
 			return
 		}
 		if err := b.checkScriptOrigin(r, store, s); err != nil {
 			if !errors.Is(err, errScriptOrigin) {
-				writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht geprüft werden."})
+				writeJSON(w, http.StatusInternalServerError, map[string]any{"error": bundle.Translator(r)("Could not validate settings.")})
 				return
 			}
-			writeJSON(w, http.StatusForbidden, map[string]any{"error": "Bitte die markierten Felder prüfen.",
-				"errors": map[string]string{"matomo_url": err.Error()}})
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": bundle.Translator(r)("Check the highlighted fields."),
+				"errors": map[string]string{"matomo_url": bundle.Translator(r)("Only admins can set a new Matomo URL.")}})
 			return
 		}
 		if err := store.Save(r.Context(), scope, s); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Einstellungen konnten nicht gespeichert werden."})
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": bundle.Translator(r)("Could not save settings.")})
 			return
 		}
 		b.cache.invalidate()
 		writeJSON(w, http.StatusOK, scopeResponse{Site: scope, Own: true, Settings: s})
 	default:
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		http.Error(w, bundle.Translator(r)("Method not allowed."), http.StatusMethodNotAllowed)
 	}
 }
 
@@ -275,12 +279,12 @@ func renderPage(w http.ResponseWriter, r *http.Request, name string, data pageDa
 	w.Header().Set("Cache-Control", "private, no-store")
 	tmpl, err := template.New("layout.html").Funcs(template.FuncMap{"t": t, "lang": lang}).ParseFS(seoadmin.Files, "templates/layout.html", "templates/"+name)
 	if err != nil {
-		http.Error(w, "failed to load seo template", http.StatusInternalServerError)
+		http.Error(w, bundle.Translator(r)("Could not load template."), http.StatusInternalServerError)
 		return
 	}
 	var out bytes.Buffer
 	if err := tmpl.ExecuteTemplate(&out, "layout.html", data); err != nil {
-		http.Error(w, "failed to render seo template", http.StatusInternalServerError)
+		http.Error(w, bundle.Translator(r)("Could not render template."), http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

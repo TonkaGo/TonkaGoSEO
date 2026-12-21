@@ -238,5 +238,125 @@
     "Lancer l audit",
     "Avvia verifica",
     "Iniciar revisión"
+  ],
+  "Method not allowed.": [
+    "Methode nicht erlaubt.",
+    "Méthode interdite.",
+    "Metodo non consentito.",
+    "Método no permitido."
+  ],
+  "Invalid site selection.": [
+    "Ungültige Website-Auswahl.",
+    "Sélection de site invalide.",
+    "Selezione sito non valida.",
+    "Selección de sitio no válida."
+  ],
+  "Access denied.": [
+    "Keine Berechtigung.",
+    "Accès refusé.",
+    "Accesso negato.",
+    "Acceso denegado."
+  ],
+  "Invalid site key.": [
+    "Ungültiger Site-Schlüssel.",
+    "Clé de site invalide.",
+    "Chiave sito non valida.",
+    "Clave de sitio no válida."
+  ],
+  "Could not load settings.": [
+    "Einstellungen konnten nicht geladen werden.",
+    "Chargement des paramètres impossible.",
+    "Impossibile caricare le impostazioni.",
+    "No se pudieron cargar los ajustes."
+  ],
+  "Clear the fields to reset the defaults.": [
+    "Die Standard-Einstellungen können nicht zurückgesetzt werden, bitte Felder leeren.",
+    "Videz les champs pour rétablir les valeurs par défaut.",
+    "Svuota i campi per ripristinare i valori predefiniti.",
+    "Vacía los campos para restablecer los valores predeterminados."
+  ],
+  "Could not reset settings.": [
+    "Einstellungen konnten nicht zurückgesetzt werden.",
+    "Réinitialisation impossible.",
+    "Impossibile ripristinare le impostazioni.",
+    "No se pudieron restablecer los ajustes."
+  ],
+  "Invalid request.": [
+    "Ungültige Anfrage.",
+    "Requête invalide.",
+    "Richiesta non valida.",
+    "Solicitud no válida."
+  ],
+  "Check the highlighted fields.": [
+    "Bitte die markierten Felder prüfen.",
+    "Vérifiez les champs signalés.",
+    "Verifica i campi evidenziati.",
+    "Revisa los campos resaltados."
+  ],
+  "Could not validate settings.": [
+    "Einstellungen konnten nicht geprüft werden.",
+    "Validation des paramètres impossible.",
+    "Impossibile verificare le impostazioni.",
+    "No se pudieron validar los ajustes."
+  ],
+  "Could not save settings.": [
+    "Einstellungen konnten nicht gespeichert werden.",
+    "Enregistrement des paramètres impossible.",
+    "Impossibile salvare le impostazioni.",
+    "No se pudieron guardar los ajustes."
+  ],
+  "Could not load template.": [
+    "Vorlage konnte nicht geladen werden.",
+    "Chargement impossible (modèle).",
+    "Impossibile caricare modello.",
+    "No se pudo cargar plantilla."
+  ],
+  "Could not render template.": [
+    "Vorlage konnte nicht angezeigt werden.",
+    "Affichage impossible (modèle).",
+    "Impossibile visualizzare modello.",
+    "No se pudo mostrar plantilla."
+  ],
+  "Only admins can set a new Matomo URL.": [
+    "Eine neue Matomo-Adresse dürfen nur Administratoren eintragen.",
+    "Seuls les administrateurs peuvent définir une nouvelle URL Matomo.",
+    "Solo gli amministratori possono impostare un nuovo URL Matomo.",
+    "Solo los administradores pueden establecer una nueva URL de Matomo."
+  ],
+  "Enter only the domain, e.g. example.ch.": [
+    "Bitte nur die Domain angeben, z. B. example.ch.",
+    "Indiquez le domaine seul, par ex. example.ch.",
+    "Inserisci solo il dominio, ad es. example.ch.",
+    "Indica solo el dominio, p. ej. example.ch."
+  ],
+  "Measurement IDs start with G-, e.g. G-ABC123XYZ.": [
+    "Die Mess-ID beginnt mit G-, z. B. G-ABC123XYZ.",
+    "L’identifiant commence par G-, par ex. G-ABC123XYZ.",
+    "L’ID inizia con G-, ad es. G-ABC123XYZ.",
+    "El ID empieza por G-, p. ej. G-ABC123XYZ."
+  ],
+  "Matomo URLs must start with https://, e.g. https://stats.example.ch/.": [
+    "Die Matomo-URL muss mit https:// beginnen, z. B. https://stats.example.ch/.",
+    "Utilisez une URL Matomo en https:// comme https://stats.example.ch/.",
+    "Usa un URL Matomo con https:// come https://stats.example.ch/.",
+    "Usa una URL de Matomo con https:// como https://stats.example.ch/."
+  ],
+  "Site IDs contain digits only.": [
+    "Die Site-ID besteht nur aus Ziffern.",
+    "Uniquement des chiffres pour l’identifiant du site.",
+    "Solo cifre per l’ID del sito.",
+    "Solo dígitos para el ID del sitio."
+  ],
+  "Beacon tokens require 32 characters (a–f, 0–9).": [
+    "Der Beacon-Token hat 32 Zeichen (a–f, 0–9).",
+    "Le jeton Beacon exige 32 caractères (a–f, 0–9).",
+    "Il token Beacon richiede 32 caratteri (a–f, 0–9).",
+    "El token Beacon requiere 32 caracteres (a–f, 0–9)."
+  ],
+  "Enter only the verification tag content value without HTML.": [
+    "Nur der content-Wert des Verifizierungs-Tags, ohne HTML.",
+    "Indiquez seulement la valeur content de la balise, sans HTML.",
+    "Inserisci solo il valore content del tag, senza HTML.",
+    "Indica solo el valor content de la etiqueta, sin HTML."
   ]
 }

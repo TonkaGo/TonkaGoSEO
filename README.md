@@ -137,3 +137,13 @@ The audit retrieves visible published documents with `bundle.EachDocument` in pa
 The audit and analytics pages use the Studio site selector. The audit runs on form submission and its results can be sorted locally by column. The selector receives the same site options as the original form. Analytics settings still load through the site-specific API.
 
 The [Studio iframe controls](https://github.com/TonkaGo/TonkaGoStudio/blob/main/docs/sdk-ui.md#controls-in-bundle-pages) load from the installed Studio build. Update Studio alongside this bundle to enable them. Older installations keep the HTML controls. No new permission or database migration is required.
+
+## Studio error messages
+
+The bundle ships Studio messages in `translations/studio.json`. Each English
+label maps to German, French, Italian and Spanish, in that order. Rebuild the
+host and run `tonkago translations install` to add missing entries. Existing
+Studio edits survive this command. Edit the bundle’s entries in Studio under
+Translations. Keep any named placeholders unchanged. The signed-in user’s
+language determines the message language. Technical diagnostics and external
+service responses can retain their original language.

@@ -46,24 +46,24 @@ func (s *Settings) Normalize() {
 func (s Settings) Validate() map[string]string {
 	errs := map[string]string{}
 	if s.PlausibleDomain != "" && !reDomain.MatchString(s.PlausibleDomain) {
-		errs["plausible_domain"] = "Bitte nur die Domain angeben, z. B. example.ch."
+		errs["plausible_domain"] = "Enter only the domain, e.g. example.ch."
 	}
 	if s.GA4ID != "" && !reGA4.MatchString(s.GA4ID) {
-		errs["ga4_id"] = "Die Mess-ID beginnt mit G-, z. B. G-ABC123XYZ."
+		errs["ga4_id"] = "Measurement IDs start with G-, e.g. G-ABC123XYZ."
 	}
 	if s.MatomoURL != "" || s.MatomoSiteID != "" {
 		if !reMatomoURL.MatchString(s.MatomoURL) || strings.Contains(s.MatomoURL, "..") {
-			errs["matomo_url"] = "Die Matomo-URL muss mit https:// beginnen, z. B. https://stats.example.ch/."
+			errs["matomo_url"] = "Matomo URLs must start with https://, e.g. https://stats.example.ch/."
 		}
 		if !reSiteID.MatchString(s.MatomoSiteID) {
-			errs["matomo_site_id"] = "Die Site-ID besteht nur aus Ziffern."
+			errs["matomo_site_id"] = "Site IDs contain digits only."
 		}
 	}
 	if s.CloudflareToken != "" && !reCloudflare.MatchString(s.CloudflareToken) {
-		errs["cloudflare_token"] = "Der Beacon-Token hat 32 Zeichen (a–f, 0–9)."
+		errs["cloudflare_token"] = "Beacon tokens require 32 characters (a–f, 0–9)."
 	}
 	if s.GoogleVerification != "" && !reVerification.MatchString(s.GoogleVerification) {
-		errs["google_verification"] = "Nur der content-Wert des Verifizierungs-Tags, ohne HTML."
+		errs["google_verification"] = "Enter only the verification tag content value without HTML."
 	}
 	return errs
 }
