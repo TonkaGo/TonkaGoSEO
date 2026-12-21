@@ -2,6 +2,15 @@
 {{ if .Failed }}
 <p class="plugin-notice is-error" role="alert">{{ t .Failed }}</p>
 {{ else }}
+{{ if .Sites }}
+<form method="get" class="plugin-toolbar">
+ <label>{{ t "Site" }} <select name="site">
+ <option value="">{{ t "All accessible sites" }}</option>
+ {{ range $key, $_ := .Sites }}<option value="{{ $key }}" {{ if eq $.Site $key }}selected{{ end }}>{{ $key }}</option>{{ end }}
+ </select></label>
+ <button type="submit">{{ t "Run audit" }}</button>
+</form>
+{{ end }}
 <div class="plugin-toolbar seo-summary">
   <span>{{ .Summary.Total }} {{ t "Pages checked" }}</span>
   <span class="studio-pill is-success">{{ .Summary.OK }} OK</span>

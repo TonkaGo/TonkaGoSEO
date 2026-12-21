@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"net/url"
 	"strings"
 
 	seoadmin "github.com/TonkaGo/TonkaGoSEO/admin"
@@ -23,6 +24,8 @@ const (
 )
 
 type pageData struct {
+	Site     string
+	Sites    map[string]bool
 	Version  string
 	Title    string
 	Icon     string
@@ -75,11 +78,31 @@ func (b *seoBundle) serveAudit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := pageData{Version: BundleManifest.Version, Title: "SEO audit", Icon: "travel_explore", Active: "audit"}
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil || len(query["site"]) > 1 {
+		http.Error(w, "invalid site selection", http.StatusBadRequest)
+		return
+	}
 	docs, err := b.collectDocuments(r)
 	if err != nil {
 		data.Failed = "Could not load documents."
 	} else {
-		data.Rows = localizedAudit(docs, bundle.Translator(r))
+		data.Site = query.Get("site")
+		data.Sites = map[string]bool{}
+		selected := docs[:0]
+		for _, doc := range docs {
+			if doc.SiteKey != "" {
+				data.Sites[doc.SiteKey] = true
+			}
+			if data.Site == "" || data.Site == doc.SiteKey {
+				selected = append(selected, doc)
+			}
+		}
+		if data.Site != "" && !data.Sites[data.Site] {
+			http.NotFound(w, r)
+			return
+		}
+		data.Rows = localizedAudit(selected, bundle.Translator(r))
 		data.Summary = Summarize(data.Rows)
 	}
 	renderPage(w, r, "audit.html", data)
@@ -102,7 +125,7 @@ func (b *seoBundle) collectDocuments(r *http.Request) ([]bundle.Document, error)
 	var docs []bundle.Document
 	for page := 1; ; page++ {
 		res, err := host.ListDocuments(r.Context(), access, bundle.DocumentFilter{
-			Type: bundle.DocumentTypeDocument, Published: &published, Page: page, PerPage: auditPerPage,
+			IncludeSite: true, Type: bundle.DocumentTypeDocument, Published: &published, Page: page, PerPage: auditPerPage,
 		})
 		if err != nil {
 			return nil, err

@@ -77,10 +77,10 @@ func localizedAudit(docs []bundle.Document, t func(string) string) []Row {
 	titles := map[string]int{}
 	descriptions := map[string]int{}
 	for _, d := range docs {
-		if k := dupKey(d.Language, d.SeoTitle); k != "" {
+		if k := dupKey(d.SiteKey+"\x00"+d.Language, d.SeoTitle); k != "" {
 			titles[k]++
 		}
-		if k := dupKey(d.Language, d.SeoDescription); k != "" {
+		if k := dupKey(d.SiteKey+"\x00"+d.Language, d.SeoDescription); k != "" {
 			descriptions[k]++
 		}
 	}
@@ -90,10 +90,10 @@ func localizedAudit(docs []bundle.Document, t func(string) string) []Row {
 		row := Row{Doc: d}
 		row.add(checkLength(t, t("Title"), d.SeoTitle, titleMin, titleMax))
 		row.add(checkLength(t, t("Description"), d.SeoDescription, descriptionMin, descriptionMax))
-		if k := dupKey(d.Language, d.SeoTitle); k != "" && titles[k] > 1 {
+		if k := dupKey(d.SiteKey+"\x00"+d.Language, d.SeoTitle); k != "" && titles[k] > 1 {
 			row.add(&Issue{Field: t("Title"), Message: t("Title appears on multiple pages"), Level: LevelWarn})
 		}
-		if k := dupKey(d.Language, d.SeoDescription); k != "" && descriptions[k] > 1 {
+		if k := dupKey(d.SiteKey+"\x00"+d.Language, d.SeoDescription); k != "" && descriptions[k] > 1 {
 			row.add(&Issue{Field: t("Description"), Message: t("Description appears on multiple pages"), Level: LevelWarn})
 		}
 		rows = append(rows, row)

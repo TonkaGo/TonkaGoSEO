@@ -220,5 +220,23 @@
     "des pages publiques (le modèle doit inclure",
     "delle pagine pubbliche (il layout richiede",
     "de las páginas públicas (la plantilla requiere"
+  ],
+  "All accessible sites": [
+    "Alle zugänglichen Websites",
+    "Tous les sites accessibles",
+    "Tutti i siti accessibili",
+    "Todos los sitios accesibles"
+  ],
+  "Site": [
+    "Website",
+    "Site",
+    "Sito",
+    "Sitio web"
+  ],
+  "Run audit": [
+    "Prüfung starten",
+    "Lancer l audit",
+    "Avvia verifica",
+    "Iniciar revisión"
   ]
 }
