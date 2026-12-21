@@ -147,3 +147,7 @@ Studio edits survive this command. Edit the bundle’s entries in Studio under
 Translations. Keep any named placeholders unchanged. The signed-in user’s
 language determines the message language. Technical diagnostics and external
 service responses can retain their original language.
+
+## Error handling
+
+When the settings store is unavailable, Studio returns a localized message with HTTP 503. The underlying storage error is not included in the response.

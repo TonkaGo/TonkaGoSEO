@@ -150,7 +150,7 @@ type scopeResponse struct {
 func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 	store, err := b.settingsStore()
 	if err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": err.Error()})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": bundle.Translator(r)("Could not load settings.")})
 		return
 	}
 	scope := r.URL.Query().Get("site")
