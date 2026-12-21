@@ -127,3 +127,7 @@ The report selector offers all accessible sites or a single site. The server der
 ## Website roles
 
 Scope `seo.manage` to limit audits and analytics configuration to the selected websites. Shared analytics defaults require an unrestricted grant. Document workspaces continue to apply.
+
+## Large audits
+
+The audit retrieves visible published documents with `bundle.EachDocument` in path order. The Core reads candidates in bounded batches and resolves site roots once per traversal. The audit retains the results to compare titles and descriptions within each site and language. A cancelled or failed scan does not produce a partial report.

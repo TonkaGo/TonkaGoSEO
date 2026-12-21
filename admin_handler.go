@@ -20,7 +20,6 @@ const (
 	pathAPI       = "/admin/plugins/seo/analytics/api"
 	pathStatic    = "/admin/plugins/seo/static/"
 	maxBodyBytes  = 8 << 10
-	auditPerPage  = 500
 )
 
 type pageData struct {
@@ -123,18 +122,13 @@ func (b *seoBundle) collectDocuments(r *http.Request) ([]bundle.Document, error)
 	}
 	published := true
 	var docs []bundle.Document
-	for page := 1; ; page++ {
-		res, err := host.ListDocuments(r.Context(), access.ForSitePermission("seo.manage"), bundle.DocumentFilter{
-			IncludeSite: true, Type: bundle.DocumentTypeDocument, Published: &published, Page: page, PerPage: auditPerPage,
-		})
-		if err != nil {
-			return nil, err
-		}
-		docs = append(docs, res.Items...)
-		if len(res.Items) == 0 || int64(len(docs)) >= res.Total {
-			return docs, nil
-		}
+	err = bundle.EachDocument(r.Context(), host, access.ForSitePermission("seo.manage"), bundle.DocumentFilter{
+		IncludeSite: true, Type: bundle.DocumentTypeDocument, Published: &published,
+	}, func(doc bundle.Document) bool { docs = append(docs, doc); return true })
+	if err != nil {
+		return nil, err
 	}
+	return docs, nil
 }
 
 func (b *seoBundle) serveAnalytics(w http.ResponseWriter, r *http.Request) {
