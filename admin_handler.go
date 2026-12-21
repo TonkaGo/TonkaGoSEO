@@ -124,7 +124,7 @@ func (b *seoBundle) collectDocuments(r *http.Request) ([]bundle.Document, error)
 	published := true
 	var docs []bundle.Document
 	for page := 1; ; page++ {
-		res, err := host.ListDocuments(r.Context(), access, bundle.DocumentFilter{
+		res, err := host.ListDocuments(r.Context(), access.ForSitePermission("seo.manage"), bundle.DocumentFilter{
 			IncludeSite: true, Type: bundle.DocumentTypeDocument, Published: &published, Page: page, PerPage: auditPerPage,
 		})
 		if err != nil {
@@ -160,6 +160,10 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	scope := r.URL.Query().Get("site")
+	if caller, ok := bundle.RequestAccess(r); ok && !caller.HasSiteKey("seo.manage", scope) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
 	if !validScope(scope) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Ungültiger Site-Schlüssel."})
 		return

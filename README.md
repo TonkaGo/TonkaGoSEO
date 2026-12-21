@@ -123,3 +123,7 @@ The bundle embeds `translations/studio.json`. Each English key maps to German, F
 ## Multisite reports
 
 The report selector offers all accessible sites or a single site. The server derives these choices from documents you may view. An unknown site returns 404. Repeated site parameters return 400. Omit `site` for the existing combined report. Use `GET /admin/plugins/seo?site=KEY`. Each site and language has its own duplicate title and description checks. The report includes published documents only.
+
+## Website roles
+
+Scope `seo.manage` to limit audits and analytics configuration to the selected websites. Shared analytics defaults require an unrestricted grant. Document workspaces continue to apply.
