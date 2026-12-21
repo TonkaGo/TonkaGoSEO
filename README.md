@@ -131,3 +131,9 @@ Scope `seo.manage` to limit audits and analytics configuration to the selected w
 ## Large audits
 
 The audit retrieves visible published documents with `bundle.EachDocument` in path order. The Core reads candidates in bounded batches and resolves site roots once per traversal. The audit retains the results to compare titles and descriptions within each site and language. A cancelled or failed scan does not produce a partial report.
+
+## Shared Studio controls
+
+The audit and analytics pages use the Studio site selector. The audit runs on form submission and its results can be sorted locally by column. The selector receives the same site options as the original form. Analytics settings still load through the site-specific API.
+
+The [Studio iframe controls](https://github.com/TonkaGo/TonkaGoStudio/blob/main/docs/sdk-ui.md#controls-in-bundle-pages) load from the installed Studio build. Update Studio alongside this bundle to enable them. Older installations keep the HTML controls. No new permission or database migration is required.

@@ -1,14 +1,15 @@
 {{ define "content" }}
+  <script type="module" src="/admin/plugin-ui/controls-v1.js"></script>
 {{ if .Failed }}
 <p class="plugin-notice is-error" role="alert">{{ t .Failed }}</p>
 {{ else }}
 {{ if .Sites }}
 <form method="get" class="plugin-toolbar">
- <label>{{ t "Site" }} <select name="site">
+ <label>{{ t "Site" }} <select name="site" data-studio-filter="{{ t "Site" }}">
  <option value="">{{ t "All accessible sites" }}</option>
  {{ range $key, $_ := .Sites }}<option value="{{ $key }}" {{ if eq $.Site $key }}selected{{ end }}>{{ $key }}</option>{{ end }}
  </select></label>
- <button type="submit">{{ t "Run audit" }}</button>
+ <button data-studio-submit type="submit">{{ t "Run audit" }}</button>
 </form>
 {{ end }}
 <div class="plugin-toolbar seo-summary">
@@ -18,8 +19,8 @@
   <span class="studio-pill is-danger">{{ .Summary.Bad }} {{ t "Missing" }}</span>
 </div>
 {{ if .Rows }}
-<div class="data-grid-wrap">
-  <table class="data-grid">
+<div class="seo-audit-results">
+  <table data-studio-grid class="data-grid">
     <thead>
       <tr><th>{{ t "Status" }}</th><th>{{ t "Page" }}</th><th>{{ t "Language" }}</th><th>{{ t "Title" }}</th><th>{{ t "Description" }}</th><th>{{ t "Notes" }}</th></tr>
     </thead>

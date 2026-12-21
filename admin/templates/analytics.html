@@ -1,11 +1,12 @@
 {{ define "content" }}
+  <script type="module" src="/admin/plugin-ui/controls-v1.js"></script>
 <form id="seo-analytics" novalidate>
   <div class="studio-cards">
     <section class="studio-card is-wide">
       <header><span class="material-symbol" aria-hidden="true">monitoring</span><h2>{{ t "Analytics" }}</h2></header>
       <div class="studio-field">
         <label for="seo-site">{{ t "Applies to" }}</label>
-        <select id="seo-site">
+        <select id="seo-site" data-studio-filter="{{ t "Applies to" }}">
           <option value="">{{ t "All sites (default)" }}</option>
         </select>
         <small id="seo-scope-hint" class="hint"></small>
