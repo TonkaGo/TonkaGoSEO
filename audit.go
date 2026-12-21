@@ -28,13 +28,13 @@ func (l Level) Class() string {
 	}
 }
 
-// Label is the short German label of the traffic light.
+// Label is the source label of the traffic light.
 func (l Level) Label() string {
 	switch l {
 	case LevelBad:
-		return "Fehlt"
+		return "Missing"
 	case LevelWarn:
-		return "Prüfen"
+		return "Review"
 	default:
 		return "OK"
 	}
@@ -71,6 +71,9 @@ type Summary struct {
 // too short, too long, or the same text on several pages of one
 // language. It reads the documents only; nothing is written.
 func Audit(docs []bundle.Document) []Row {
+	return localizedAudit(docs, func(s string) string { return s })
+}
+func localizedAudit(docs []bundle.Document, t func(string) string) []Row {
 	titles := map[string]int{}
 	descriptions := map[string]int{}
 	for _, d := range docs {
@@ -85,13 +88,13 @@ func Audit(docs []bundle.Document) []Row {
 	rows := make([]Row, 0, len(docs))
 	for _, d := range docs {
 		row := Row{Doc: d}
-		row.add(checkLength("Titel", d.SeoTitle, titleMin, titleMax))
-		row.add(checkLength("Beschreibung", d.SeoDescription, descriptionMin, descriptionMax))
+		row.add(checkLength(t, t("Title"), d.SeoTitle, titleMin, titleMax))
+		row.add(checkLength(t, t("Description"), d.SeoDescription, descriptionMin, descriptionMax))
 		if k := dupKey(d.Language, d.SeoTitle); k != "" && titles[k] > 1 {
-			row.add(&Issue{Field: "Titel", Message: "Titel kommt auf mehreren Seiten vor", Level: LevelWarn})
+			row.add(&Issue{Field: t("Title"), Message: t("Title appears on multiple pages"), Level: LevelWarn})
 		}
 		if k := dupKey(d.Language, d.SeoDescription); k != "" && descriptions[k] > 1 {
-			row.add(&Issue{Field: "Beschreibung", Message: "Beschreibung kommt auf mehreren Seiten vor", Level: LevelWarn})
+			row.add(&Issue{Field: t("Description"), Message: t("Description appears on multiple pages"), Level: LevelWarn})
 		}
 		rows = append(rows, row)
 	}
@@ -124,15 +127,15 @@ func (r *Row) add(i *Issue) {
 	}
 }
 
-func checkLength(field, value string, min, max int) *Issue {
+func checkLength(t func(string) string, field, value string, min, max int) *Issue {
 	n := utf8.RuneCountInString(strings.TrimSpace(value))
 	switch {
 	case n == 0:
-		return &Issue{Field: field, Message: field + " fehlt", Level: LevelBad}
+		return &Issue{Field: field, Message: field + ": " + t("Missing"), Level: LevelBad}
 	case n < min:
-		return &Issue{Field: field, Message: field + " ist zu kurz (" + itoa(n) + " Zeichen, empfohlen " + itoa(min) + "–" + itoa(max) + ")", Level: LevelWarn}
+		return &Issue{Field: field, Message: field + ": " + t("Too short") + " (" + itoa(n) + " " + t("Characters") + ", " + t("Recommended") + " " + itoa(min) + "–" + itoa(max) + ")", Level: LevelWarn}
 	case n > max:
-		return &Issue{Field: field, Message: field + " ist zu lang (" + itoa(n) + " Zeichen, empfohlen " + itoa(min) + "–" + itoa(max) + ")", Level: LevelWarn}
+		return &Issue{Field: field, Message: field + ": " + t("Too long") + " (" + itoa(n) + " " + t("Characters") + ", " + t("Recommended") + " " + itoa(min) + "–" + itoa(max) + ")", Level: LevelWarn}
 	}
 	return nil
 }

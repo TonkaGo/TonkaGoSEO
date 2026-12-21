@@ -1,23 +1,23 @@
 {{ define "content" }}
 {{ if .Failed }}
-<p class="plugin-notice is-error" role="alert">{{ .Failed }}</p>
+<p class="plugin-notice is-error" role="alert">{{ t .Failed }}</p>
 {{ else }}
 <div class="plugin-toolbar seo-summary">
-  <span>{{ .Summary.Total }} Seiten geprüft</span>
+  <span>{{ .Summary.Total }} {{ t "Pages checked" }}</span>
   <span class="studio-pill is-success">{{ .Summary.OK }} OK</span>
-  <span class="studio-pill is-warning">{{ .Summary.Warn }} prüfen</span>
-  <span class="studio-pill is-danger">{{ .Summary.Bad }} fehlt</span>
+  <span class="studio-pill is-warning">{{ .Summary.Warn }} {{ t "Review" }}</span>
+  <span class="studio-pill is-danger">{{ .Summary.Bad }} {{ t "Missing" }}</span>
 </div>
 {{ if .Rows }}
 <div class="data-grid-wrap">
   <table class="data-grid">
     <thead>
-      <tr><th>Status</th><th>Seite</th><th>Sprache</th><th>Titel</th><th>Beschreibung</th><th>Hinweise</th></tr>
+      <tr><th>{{ t "Status" }}</th><th>{{ t "Page" }}</th><th>{{ t "Language" }}</th><th>{{ t "Title" }}</th><th>{{ t "Description" }}</th><th>{{ t "Notes" }}</th></tr>
     </thead>
     <tbody>
     {{ range .Rows }}
       <tr>
-        <td><span class="studio-pill is-{{ .Level.Class }}">{{ .Level.Label }}</span></td>
+        <td><span class="studio-pill is-{{ .Level.Class }}">{{ t .Level.Label }}</span></td>
         <td>{{ .Doc.Path }}</td>
         <td>{{ .Doc.Language }}</td>
         <td>{{ .Doc.SeoTitle }}</td>
@@ -29,7 +29,7 @@
   </table>
 </div>
 {{ else }}
-<p class="studio-empty">Keine veröffentlichten Seiten gefunden.</p>
+<p class="studio-empty">{{ t "No published pages found." }}</p>
 {{ end }}
 {{ end }}
 {{ end }}

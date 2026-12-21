@@ -2,51 +2,51 @@
 <form id="seo-analytics" novalidate>
   <div class="studio-cards">
     <section class="studio-card is-wide">
-      <header><span class="material-symbol" aria-hidden="true">monitoring</span><h2>Analytics</h2></header>
+      <header><span class="material-symbol" aria-hidden="true">monitoring</span><h2>{{ t "Analytics" }}</h2></header>
       <div class="studio-field">
-        <label for="seo-site">Gilt für</label>
+        <label for="seo-site">{{ t "Applies to" }}</label>
         <select id="seo-site">
-          <option value="">Alle Sites (Standard)</option>
+          <option value="">{{ t "All sites (default)" }}</option>
         </select>
         <small id="seo-scope-hint" class="hint"></small>
       </div>
-      <p class="hint">Nur die Kennung eintragen. Das Snippet wird automatisch in den <code>&lt;head&gt;</code> öffentlicher Seiten eingefügt (Layout mit <code>{{ "{{ .Doc.SeoHead }}" }}</code>). Leere Felder schalten den Dienst aus.</p>
+      <p class="hint">{{ t "Enter the ID only. The snippet is added automatically to the" }} <code>&lt;head&gt;</code> {{ t "of public pages (the layout needs" }} <code>{{ "{{ .Doc.SeoHead }}" }}</code>{{ t "). Leave fields empty to disable the service." }}</p>
       <div class="studio-card-fields">
         <div class="studio-field">
-          <label for="plausible_domain">Plausible: Domain</label>
+          <label for="plausible_domain">{{ t "Plausible: Domain" }}</label>
           <input id="plausible_domain" name="plausible_domain" autocomplete="off" placeholder="example.ch">
           <small class="seo-error" data-error="plausible_domain"></small>
         </div>
         <div class="studio-field">
-          <label for="ga4_id">Google Analytics 4: Mess-ID</label>
+          <label for="ga4_id">{{ t "Google Analytics 4 measurement ID" }}</label>
           <input id="ga4_id" name="ga4_id" autocomplete="off" placeholder="G-ABC123XYZ">
           <small class="seo-error" data-error="ga4_id"></small>
         </div>
         <div class="studio-field">
-          <label for="matomo_url">Matomo: URL</label>
+          <label for="matomo_url">{{ t "Matomo: URL" }}</label>
           <input id="matomo_url" name="matomo_url" autocomplete="off" placeholder="https://stats.example.ch/">
-          <small>Eine neue Adresse dürfen nur Administratoren eintragen.</small>
+          <small>{{ t "Only administrators can add a new address." }}</small>
           <small class="seo-error" data-error="matomo_url"></small>
         </div>
         <div class="studio-field">
-          <label for="matomo_site_id">Matomo: Site-ID</label>
+          <label for="matomo_site_id">{{ t "Matomo: Site ID" }}</label>
           <input id="matomo_site_id" name="matomo_site_id" autocomplete="off" inputmode="numeric" placeholder="1">
           <small class="seo-error" data-error="matomo_site_id"></small>
         </div>
         <div class="studio-field">
-          <label for="cloudflare_token">Cloudflare Web Analytics: Beacon-Token</label>
-          <input id="cloudflare_token" name="cloudflare_token" autocomplete="off" placeholder="32 Zeichen">
+          <label for="cloudflare_token">{{ t "Cloudflare Web Analytics: Beacon Tokens" }}</label>
+          <input id="cloudflare_token" name="cloudflare_token" autocomplete="off" placeholder="{{ t "32 characters" }}">
           <small class="seo-error" data-error="cloudflare_token"></small>
         </div>
         <div class="studio-field">
-          <label for="google_verification">Google Search Console: Verifizierung (content-Wert)</label>
+          <label for="google_verification">{{ t "Google Search Console verification (content value)" }}</label>
           <input id="google_verification" name="google_verification" autocomplete="off">
           <small class="seo-error" data-error="google_verification"></small>
         </div>
       </div>
       <div class="studio-card-actions">
-        <button type="submit" class="primary">Speichern</button>
-        <button type="button" id="seo-reset" class="ghost" hidden>Auf Standard zurücksetzen</button>
+        <button type="submit" class="primary">{{ t "Save" }}</button>
+        <button type="button" id="seo-reset" class="ghost" hidden>{{ t "Reset to default" }}</button>
       </div>
     </section>
   </div>

@@ -276,7 +276,7 @@ func TestAdminRoutesAndMethods(t *testing.T) {
 func TestAuditPageEscapesDocumentTexts(t *testing.T) {
 	rows := Audit([]bundle.Document{doc("/x", "de", `<script>alert(1)</script>`, `"><img src=x onerror=alert(1)>`)})
 	rec := httptest.NewRecorder()
-	renderPage(rec, "audit.html", pageData{Title: "SEO-Audit", Icon: "travel_explore", Active: "audit", Rows: rows, Summary: Summarize(rows)})
+	renderPage(rec, httptest.NewRequest("GET", "/", nil), "audit.html", pageData{Title: "SEO-Audit", Icon: "travel_explore", Active: "audit", Rows: rows, Summary: Summarize(rows)})
 	body := rec.Body.String()
 	if rec.Code != http.StatusOK {
 		t.Fatalf("want 200, got %d", rec.Code)

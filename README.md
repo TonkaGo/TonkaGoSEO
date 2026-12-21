@@ -34,7 +34,7 @@ The bundle creates its table `seo_settings` at startup.
 
 ## Check compatibility before interpreting results
 
-The audit in this revision requests the legacy type `page`. Core installations that store pages as `document` can return an empty report even with published content. Confirm that a published document visible to your account appears in the report before treating an empty list as a successful audit. Analytics injection uses a separate rendering path.
+The audit selects published pages using the Core document type `document` and respects the current account permissions.
 
 ## SEO check
 
@@ -113,3 +113,7 @@ Migrations start at `920001` so that they do not overlap with those of the core.
 ## License
 
 **PolyForm Shield 1.0.0**, see [LICENSE](LICENSE). Commercial use is allowed, competing products are not. The name "TonkaGo" is a trademark, see [TRADEMARK.md](TRADEMARK.md).
+
+## Bundle translations
+
+Run `tonkago translations install` after installing or updating bundles. This adds missing entries and keeps saved edits. In Studio, open **Translations**, select `studio`, then choose **Bundle · seo**. Edit a cell, save and reload the affected view. The explicit `--overwrite` option resets existing catalog entries across bundles and Core.

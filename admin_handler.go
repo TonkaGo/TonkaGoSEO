@@ -74,15 +74,15 @@ func (b *seoBundle) serveAudit(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	data := pageData{Version: BundleManifest.Version, Title: "SEO-Audit", Icon: "travel_explore", Active: "audit"}
+	data := pageData{Version: BundleManifest.Version, Title: "SEO audit", Icon: "travel_explore", Active: "audit"}
 	docs, err := b.collectDocuments(r)
 	if err != nil {
-		data.Failed = "Die Dokumente konnten nicht geladen werden."
+		data.Failed = "Could not load documents."
 	} else {
-		data.Rows = Audit(docs)
+		data.Rows = localizedAudit(docs, bundle.Translator(r))
 		data.Summary = Summarize(data.Rows)
 	}
-	renderPage(w, "audit.html", data)
+	renderPage(w, r, "audit.html", data)
 }
 
 // collectDocuments reads every published page the studio user may
@@ -102,7 +102,7 @@ func (b *seoBundle) collectDocuments(r *http.Request) ([]bundle.Document, error)
 	var docs []bundle.Document
 	for page := 1; ; page++ {
 		res, err := host.ListDocuments(r.Context(), access, bundle.DocumentFilter{
-			Type: "page", Published: &published, Page: page, PerPage: auditPerPage,
+			Type: bundle.DocumentTypeDocument, Published: &published, Page: page, PerPage: auditPerPage,
 		})
 		if err != nil {
 			return nil, err
@@ -119,7 +119,7 @@ func (b *seoBundle) serveAnalytics(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	renderPage(w, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring", Active: "analytics"})
+	renderPage(w, r, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring", Active: "analytics"})
 }
 
 // scopeResponse is the API answer for one scope. Own is false when a
@@ -243,8 +243,16 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-func renderPage(w http.ResponseWriter, name string, data pageData) {
-	tmpl, err := template.ParseFS(seoadmin.Files, "templates/layout.html", "templates/"+name)
+func renderPage(w http.ResponseWriter, r *http.Request, name string, data pageData) {
+	t := bundle.Translator(r)
+	lang := func() string {
+		if lang := r.Header.Get("X-Tonkago-Language"); lang != "" {
+			return lang
+		}
+		return "en"
+	}
+	w.Header().Set("Cache-Control", "private, no-store")
+	tmpl, err := template.New("layout.html").Funcs(template.FuncMap{"t": t, "lang": lang}).ParseFS(seoadmin.Files, "templates/layout.html", "templates/"+name)
 	if err != nil {
 		http.Error(w, "failed to load seo template", http.StatusInternalServerError)
 		return

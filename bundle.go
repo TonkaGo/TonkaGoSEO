@@ -23,15 +23,16 @@ import (
 
 // BundleManifest is the public description of the bundle.
 var BundleManifest = tonkago.BundleManifest{
-	Key:         "seo",
-	Name:        "TonkaGoSEO",
-	Version:     "0.1.0",
-	Description: "SEO audit and analytics snippets for TonkaGo",
-	Permissions: []string{"seo.manage"},
+	Key:               "seo",
+	Name:              "TonkaGoSEO",
+	Version:           "0.1.0",
+	Description:       "SEO audit and analytics snippets for TonkaGo",
+	Permissions:       []string{"seo.manage"},
+	PermissionCatalog: []tonkago.BundlePermission{{Key: "seo.manage", Label: "Manage SEO"}},
 	Navigation: []tonkago.BundleNavigationItem{
 		// Group "seo": the entries join the studio's SEO group (next to
 		// robots.txt) instead of the Extensions group.
-		{Key: "seo-audit", Label: "SEO-Audit", Icon: "fact_check", Route: "/admin/plugins/seo", Sidebar: true, Group: "seo"},
+		{Key: "seo-audit", Label: "SEO audit", Icon: "fact_check", Route: "/admin/plugins/seo", Sidebar: true, Group: "seo"},
 		{Key: "seo-analytics", Label: "Analytics", Icon: "monitoring", Route: "/admin/plugins/seo/analytics", Group: "seo"},
 	},
 	Routes: []tonkago.BundleRoute{
