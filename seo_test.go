@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tonkago/tonkago"
-	"github.com/tonkago/tonkago/bundle"
-	"github.com/tonkago/tonkago/bundle/bundletest"
+	"github.com/TonkaGo/TonkaGoCore"
+	"github.com/TonkaGo/TonkaGoCore/bundle"
+	"github.com/TonkaGo/TonkaGoCore/bundle/bundletest"
 )
 
 func doc(path, lang, title, desc string) bundle.Document {

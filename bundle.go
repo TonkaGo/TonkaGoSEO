@@ -16,16 +16,16 @@ import (
 	"sync"
 	"time"
 
+	"github.com/TonkaGo/TonkaGoCore"
+	"github.com/TonkaGo/TonkaGoCore/bundle"
 	"github.com/TonkaGo/TonkaGoSEO/migrations"
-	"github.com/tonkago/tonkago"
-	"github.com/tonkago/tonkago/bundle"
 )
 
 // BundleManifest is the public description of the bundle.
 var BundleManifest = tonkago.BundleManifest{
 	Key:               "seo",
 	Name:              "TonkaGoSEO",
-	Version:           "0.1.0",
+	Version:           "0.2.0-beta.1",
 	Description:       "SEO audit and analytics snippets for TonkaGo",
 	Permissions:       []string{"seo.manage"},
 	PermissionCatalog: []tonkago.BundlePermission{{Key: "seo.manage", Label: "Manage SEO"}},

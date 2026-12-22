@@ -10,8 +10,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/TonkaGo/TonkaGoCore/bundle"
 	seoadmin "github.com/TonkaGo/TonkaGoSEO/admin"
-	"github.com/tonkago/tonkago/bundle"
 )
 
 const (

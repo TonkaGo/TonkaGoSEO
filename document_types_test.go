@@ -2,7 +2,7 @@ package tonkagoseo
 
 import (
 	"context"
-	"github.com/tonkago/tonkago/bundle"
+	"github.com/TonkaGo/TonkaGoCore/bundle"
 	"net/http"
 	"net/http/httptest"
 	"testing"

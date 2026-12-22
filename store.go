@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tonkago/tonkago/bundle"
+	"github.com/TonkaGo/TonkaGoCore/bundle"
 )
 
 const (
