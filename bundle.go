@@ -54,7 +54,7 @@ var (
 // settingsCacheTTL is how long the head snippet settings stay in memory.
 const settingsCacheTTL = 60 * time.Second
 
-var errNoHost = errors.New("Core-Host nicht verfügbar.")
+var errNoHost = errors.New("core host unavailable")
 
 type seoBundle struct {
 	mu    sync.Mutex

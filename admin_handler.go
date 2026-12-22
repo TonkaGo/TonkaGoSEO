@@ -226,7 +226,7 @@ func (b *seoBundle) serveAPI(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-var errScriptOrigin = errors.New("Eine neue Matomo-Adresse dürfen nur Administratoren eintragen.")
+var errScriptOrigin = errors.New("only admins can set a new Matomo URL")
 
 // checkScriptOrigin keeps the choice of a script server with the
 // administrators: Matomo loads its script from the given address into
