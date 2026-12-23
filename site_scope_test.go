@@ -10,7 +10,6 @@ import (
 
 type siteTestHost struct {
 	bundle.Host
-	reads []int64
 }
 
 func (h *siteTestHost) AccessFromRequest(*http.Request) (bundle.Access, error) {
