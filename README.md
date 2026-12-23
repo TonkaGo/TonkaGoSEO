@@ -114,11 +114,12 @@ Migrations start at `920001` so that they do not overlap with those of the core.
 
 **PolyForm Shield 1.0.0**, see [LICENSE](LICENSE). Commercial use is allowed, competing products are not. The name "TonkaGo" is a trademark, see [TRADEMARK.md](TRADEMARK.md).
 
-## Bundle translations
+## Texts and Studio controls
 
-Run `tonkago translations install` after installing or updating bundles. This adds missing entries and keeps saved edits. In Studio, open **Translations**, select `studio`, then choose **Bundle · seo**. Edit a cell, save and reload the affected view. The explicit `--overwrite` option resets existing catalog entries across bundles and Core.
-
-The bundle embeds `translations/studio.json`. Each English key maps to German, French, Italian and Spanish, in that order. Rebuild the application after changing the files. Studio labels follow the user profile language across sites. Site content and access rights are managed independently.
+The texts are delivered in five languages and appear in Studio under **Translations** as **Bundle · seo**.
+[Bundle translations](https://tonkago.github.io/TonkaGoDocs/Core/bundles/#bundle-translations) explains how to install and edit them.
+Update Studio together with this bundle, because the pages use its
+[controls](https://tonkago.github.io/TonkaGoDocs/Studio/sdk-ui/#controls-in-bundle-pages).
 
 ## Multisite reports
 
@@ -131,22 +132,6 @@ Scope `seo.manage` to limit audits and analytics configuration to the selected w
 ## Large audits
 
 The audit retrieves visible published documents with `bundle.EachDocument` in path order. The Core reads candidates in bounded batches and resolves site roots once per traversal. The audit retains the results to compare titles and descriptions within each site and language. A cancelled or failed scan does not produce a partial report.
-
-## Shared Studio controls
-
-The audit and analytics pages use the Studio site selector. The audit runs on form submission and its results can be sorted locally by column. The selector receives the same site options as the original form. Analytics settings still load through the site-specific API.
-
-The [Studio iframe controls](https://github.com/TonkaGo/TonkaGoStudio/blob/main/docs/sdk-ui.md#controls-in-bundle-pages) load from the installed Studio build. Update Studio alongside this bundle to enable them. Older installations keep the HTML controls. No new permission or database migration is required.
-
-## Studio error messages
-
-The bundle ships Studio messages in `translations/studio.json`. Each English
-label maps to German, French, Italian and Spanish, in that order. Rebuild the
-host and run `tonkago translations install` to add missing entries. Existing
-Studio edits survive this command. Edit the bundle’s entries in Studio under
-Translations. Keep any named placeholders unchanged. The signed-in user’s
-language determines the message language. Technical diagnostics and external
-service responses can retain their original language.
 
 ## Error handling
 
