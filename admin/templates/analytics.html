@@ -1,6 +1,14 @@
 {{ define "content" }}
   <script type="module" src="/admin/plugin-ui/controls-v1.js"></script>
-<form id="seo-analytics" novalidate>
+<form id="seo-analytics"
+      data-default="{{ t "Applies to all sites without settings of their own." }}"
+      data-own="{{ t "This site has its own settings. They replace the default completely." }}"
+      data-inherited="{{ t "This site uses the default. Saving creates settings for this site." }}"
+      data-load-failed="{{ t "Could not load settings." }}"
+      data-saved="{{ t "Saved." }}"
+      data-save-failed="{{ t "Could not save settings." }}"
+      data-reset="{{ t "Reset to the default." }}"
+      data-reset-failed="{{ t "Could not reset settings." }}" novalidate>
   <div class="studio-cards">
     <section class="studio-card is-wide">
       <header><span class="material-symbol" aria-hidden="true">monitoring</span><h2>{{ t "Analytics" }}</h2></header>

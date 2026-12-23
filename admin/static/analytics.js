@@ -2,6 +2,7 @@
   "use strict";
   var API = "/admin/plugins/seo/analytics/api";
   var form = document.getElementById("seo-analytics");
+  var text = form.dataset; // messages in the language of the user
   var notice = document.getElementById("notice");
   var siteSelect = document.getElementById("seo-site");
   var scopeHint = document.getElementById("seo-scope-hint");
@@ -47,11 +48,11 @@
     var isSite = !!siteSelect.value;
     resetButton.hidden = !(isSite && body.own);
     if (!isSite) {
-      scopeHint.textContent = "Gilt für alle Sites, die keine eigenen Einstellungen haben.";
+      scopeHint.textContent = text.default;
     } else if (body.own) {
-      scopeHint.textContent = "Diese Site nutzt eigene Einstellungen. Sie ersetzen den Standard vollständig.";
+      scopeHint.textContent = text.own;
     } else {
-      scopeHint.textContent = "Diese Site nutzt den Standard. Speichern legt eigene Einstellungen für diese Site an.";
+      scopeHint.textContent = text.inherited;
     }
   }
 
@@ -59,8 +60,8 @@
     clearErrors();
     return fetch(url(), { credentials: "same-origin" }).then(json).then(function (res) {
       if (res.ok) render(res.body);
-      else show(res.body.error || "Einstellungen konnten nicht geladen werden.", "error");
-    }).catch(function () { show("Einstellungen konnten nicht geladen werden.", "error"); });
+      else show(res.body.error || text.loadFailed, "error");
+    }).catch(function () { show(text.loadFailed, "error"); });
   }
 
   function loadSites() {
@@ -83,7 +84,7 @@
     .then(function (me) { csrf = (me && me.csrf_token) || ""; })
     .then(loadSites)
     .then(load)
-    .catch(function () { show("Einstellungen konnten nicht geladen werden.", "error"); });
+    .catch(function () { show(text.loadFailed, "error"); });
 
   siteSelect.addEventListener("change", load);
 
@@ -98,7 +99,7 @@
     }).then(json).then(function (res) {
       if (res.ok) {
         render(res.body);
-        show("Gespeichert.", "info");
+        show(text.saved, "info");
         return;
       }
       var errors = res.body.errors || {};
@@ -106,8 +107,8 @@
         var el = form.querySelector('[data-error="' + key + '"]');
         if (el) el.textContent = errors[key];
       });
-      show(res.body.error || "Speichern fehlgeschlagen.", "error");
-    }).catch(function () { show("Speichern fehlgeschlagen.", "error"); });
+      show(res.body.error || text.saveFailed, "error");
+    }).catch(function () { show(text.saveFailed, "error"); });
   });
 
   resetButton.addEventListener("click", function () {
@@ -118,10 +119,10 @@
     }).then(json).then(function (res) {
       if (res.ok) {
         render(res.body);
-        show("Auf Standard zurückgesetzt.", "info");
+        show(text.reset, "info");
       } else {
-        show(res.body.error || "Zurücksetzen fehlgeschlagen.", "error");
+        show(res.body.error || text.resetFailed, "error");
       }
-    }).catch(function () { show("Zurücksetzen fehlgeschlagen.", "error"); });
+    }).catch(function () { show(text.resetFailed, "error"); });
   });
 })();

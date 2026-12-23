@@ -7,3 +7,7 @@ Update Core and installed bundles together and test with `GOWORK=off`.
 ## v0.2.0-beta.2
 
 The pages use the slim tab bar of the Studio editors. Tab names appear on hover, and every tab has its own link. Needs the Studio of Skeleton v0.2.0-beta.30 or later.
+
+## v0.2.0-beta.3
+
+The messages under Analytics follow the language of the user. They were always German. Corrected a French and a Spanish label.
