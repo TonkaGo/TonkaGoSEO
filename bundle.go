@@ -25,7 +25,7 @@ import (
 var BundleManifest = tonkago.BundleManifest{
 	Key:               "seo",
 	Name:              "TonkaGoSEO",
-	Version:           "0.2.0-beta.3",
+	Version:           "0.3.0-beta.1",
 	Description:       "SEO audit and analytics snippets for TonkaGo",
 	Permissions:       []string{"seo.manage"},
 	PermissionCatalog: []tonkago.BundlePermission{{Key: "seo.manage", Label: "Manage SEO"}},
