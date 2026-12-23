@@ -25,9 +25,6 @@ const (
 type pageData struct {
 	Site     string
 	Sites    map[string]bool
-	Version  string
-	Title    string
-	Icon     string
 	Active   string
 	Rows     []Row
 	Summary  Summary
@@ -76,7 +73,7 @@ func (b *seoBundle) serveAudit(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, bundle.Translator(r)("Method not allowed."), http.StatusMethodNotAllowed)
 		return
 	}
-	data := pageData{Version: BundleManifest.Version, Title: "SEO audit", Icon: "travel_explore", Active: "audit"}
+	data := pageData{Active: "audit"}
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil || len(query["site"]) > 1 {
 		http.Error(w, bundle.Translator(r)("Invalid site selection."), http.StatusBadRequest)
@@ -136,7 +133,7 @@ func (b *seoBundle) serveAnalytics(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, bundle.Translator(r)("Method not allowed."), http.StatusMethodNotAllowed)
 		return
 	}
-	renderPage(w, r, "analytics.html", pageData{Version: BundleManifest.Version, Title: "Analytics", Icon: "monitoring", Active: "analytics"})
+	renderPage(w, r, "analytics.html", pageData{Active: "analytics"})
 }
 
 // scopeResponse is the API answer for one scope. Own is false when a

@@ -8,19 +8,11 @@
   <link rel="stylesheet" href="/admin/plugins/seo/static/seo.css">
 </head>
 <body class="plugin-page">
-  <header class="page-head">
-    <span class="page-head-icon"><span class="material-symbol" aria-hidden="true">{{ .Icon }}</span></span>
-    <div class="page-head-titles">
-      <h1 class="page-head-title">{{ t .Title }}</h1>
-      <span class="page-head-meta">SEO-Bundle {{ .Version }}</span>
-    </div>
-    <nav class="document-subnav document-subnav-labels-all" aria-label="SEO">
-      <a class="document-subnav-item{{ if eq .Active "audit" }} document-subnav-item-active{{ end }}" href="/admin/plugins/seo">
-        <span class="material-symbol" aria-hidden="true">fact_check</span><span class="document-subnav-label">{{ t "Audit" }}</span>
-      </a>
-      <a class="document-subnav-item{{ if eq .Active "analytics" }} document-subnav-item-active{{ end }}" href="/admin/plugins/seo/analytics">
-        <span class="material-symbol" aria-hidden="true">monitoring</span><span class="document-subnav-label">{{ t "Analytics" }}</span>
-      </a>
+  <header class="page-bar">
+    <h1 class="sr-only">SEO</h1>
+    <nav class="document-subnav" aria-label="SEO">
+      <a class="document-subnav-item{{ if eq .Active "audit" }} document-subnav-item-active{{ end }}" href="/admin/plugins/seo" aria-label="{{ t "Audit" }}"{{ if eq .Active "audit" }} aria-current="page"{{ end }}><span class="material-symbol" aria-hidden="true">fact_check</span><span class="document-subnav-label">{{ t "Audit" }}</span></a>
+      <a class="document-subnav-item{{ if eq .Active "analytics" }} document-subnav-item-active{{ end }}" href="/admin/plugins/seo/analytics" aria-label="{{ t "Analytics" }}"{{ if eq .Active "analytics" }} aria-current="page"{{ end }}><span class="material-symbol" aria-hidden="true">monitoring</span><span class="document-subnav-label">{{ t "Analytics" }}</span></a>
     </nav>
   </header>
   <div id="notice" class="plugin-notice is-info" role="status" hidden></div>
