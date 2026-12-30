@@ -34,8 +34,7 @@ func scopeOf(key string) (string, bool) {
 	if key == globalKey {
 		return "", true
 	}
-	if strings.HasPrefix(key, sitePrefix) {
-		scope := strings.TrimPrefix(key, sitePrefix)
+	if scope, ok := strings.CutPrefix(key, sitePrefix); ok {
 		return scope, validScope(scope) && scope != ""
 	}
 	return "", false

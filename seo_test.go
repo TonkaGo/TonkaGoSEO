@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -131,9 +132,7 @@ func (f *fakeStore) LoadAll(context.Context) (map[string]Settings, error) {
 		return nil, f.err
 	}
 	out := make(map[string]Settings, len(f.rows))
-	for k, v := range f.rows {
-		out[k] = v
-	}
+	maps.Copy(out, f.rows)
 	return out, nil
 }
 

@@ -127,15 +127,15 @@ func (r *Row) add(i *Issue) {
 	}
 }
 
-func checkLength(t func(string) string, field, value string, min, max int) *Issue {
+func checkLength(t func(string) string, field, value string, shortest, longest int) *Issue {
 	n := utf8.RuneCountInString(strings.TrimSpace(value))
 	switch {
 	case n == 0:
 		return &Issue{Field: field, Message: field + ": " + t("Missing"), Level: LevelBad}
-	case n < min:
-		return &Issue{Field: field, Message: field + ": " + t("Too short") + " (" + itoa(n) + " " + t("Characters") + ", " + t("Recommended") + " " + itoa(min) + "–" + itoa(max) + ")", Level: LevelWarn}
-	case n > max:
-		return &Issue{Field: field, Message: field + ": " + t("Too long") + " (" + itoa(n) + " " + t("Characters") + ", " + t("Recommended") + " " + itoa(min) + "–" + itoa(max) + ")", Level: LevelWarn}
+	case n < shortest:
+		return &Issue{Field: field, Message: field + ": " + t("Too short") + " (" + itoa(n) + " " + t("Characters") + ", " + t("Recommended") + " " + itoa(shortest) + "–" + itoa(longest) + ")", Level: LevelWarn}
+	case n > longest:
+		return &Issue{Field: field, Message: field + ": " + t("Too long") + " (" + itoa(n) + " " + t("Characters") + ", " + t("Recommended") + " " + itoa(shortest) + "–" + itoa(longest) + ")", Level: LevelWarn}
 	}
 	return nil
 }
