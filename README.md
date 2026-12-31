@@ -9,15 +9,15 @@ Their texts are in German.
 
 ## Installation
 
-1. Register the bundle in `cmd/tonkago/main.go` and rebuild the image:
+1. In a project that started from the [Skeleton](https://github.com/TonkaGo/skeleton):
 
-   ```go
-   import tonkagoseo "github.com/TonkaGo/TonkaGoSEO"
-
-   tonkago.Run(os.Args[1:], os.Stdout,
-   	tonkago.WithBundle(tonkagoseo.Bundle()),
-   )
+   ```bash
+   tonkago require seo
+   bash scripts/update.sh
    ```
+
+   The [project tool](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/project-tool.md) adds the matching version, registers the bundle and prepares
+   its database.
 
 2. The layout must contain this line in the `<head>`. Without it the SEO tags of the
    core and the snippets of the bundle are missing:
@@ -117,9 +117,9 @@ Migrations start at `920001` so that they do not overlap with those of the core.
 ## Texts and Studio controls
 
 The texts are delivered in five languages and appear in Studio under **Translations** as **Bundle · seo**.
-[Bundle translations](https://tonkago.github.io/TonkaGoDocs/Core/bundles/#bundle-translations) explains how to install and edit them.
+[Bundle translations](https://docs.tonkago.com/Core/bundles/#bundle-translations) explains how to install and edit them.
 Update Studio together with this bundle, because the pages use its
-[controls](https://tonkago.github.io/TonkaGoDocs/Studio/sdk-ui/#controls-in-bundle-pages).
+[controls](https://docs.tonkago.com/Studio/sdk-ui/#controls-in-bundle-pages).
 
 ## Multisite reports
 
